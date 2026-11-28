@@ -1,11 +1,40 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { INJURY_AREAS, OnboardingData, type InjuryArea } from '../types/onboarding';
-import { ArrowRight, ArrowLeft, Check, Sparkles } from 'lucide-react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import confetti from 'canvas-confetti';
-import { Logo } from './Logo';
 import { LanguageToggle, useI18n, type TKey } from '../i18n';
 
+const GREEN = '#1D6A52';
+const STEPS: { label: TKey; section: TKey; help: TKey }[] = [
+  { label: 'wizard.nav.profile', section: 'wizard.section.profile', help: 'wizard.help.profile' },
+  { label: 'wizard.nav.body', section: 'wizard.section.body', help: 'wizard.help.body' },
+  { label: 'wizard.nav.goal', section: 'wizard.section.goal', help: 'wizard.help.goal' },
+  { label: 'wizard.nav.training', section: 'wizard.section.training', help: 'wizard.help.training' },
+  { label: 'wizard.nav.nutrition', section: 'wizard.section.nutrition', help: 'wizard.help.nutrition' },
+];
+
+const EQUIPMENT = ['barbell', 'dumbbell', 'rack', 'cables', 'machines', 'bodyweight'] as const;
+const GOALS = ['build_muscle', 'lose_fat', 'recomp', 'athletic_performance'] as const;
+const ACTIVITY = ['sedentary', 'lightly_active', 'moderately_active', 'very_active', 'athlete'] as const;
+const EXPERIENCE = ['beginner', 'intermediate', 'advanced'] as const;
+const DIETS = ['standard', 'vegetarian', 'vegan', 'keto', 'paleo'] as const;
+const BUDGETS = ['low', 'medium', 'high'] as const;
+
+const fieldBase =
+  'h-9 w-full rounded-[5px] border border-[#DCDCDC] bg-white px-3 text-[13px] text-[#3E4A52] outline-none transition-colors focus:border-[#1D6A52] focus:ring-2 focus:ring-[#1D6A52]/12';
+
+const Row = ({ label, children }: { label: string; children: React.ReactNode }) => (
+  <div className="grid items-center gap-1.5 sm:grid-cols-[190px_1fr] sm:gap-4">
+    <label className="text-[12.5px] text-[#3E4A52]">{label}</label>
+    <div className="min-w-0">{children}</div>
+  </div>
+);
+
+/**
+ * Onboarding rebuilt from the "create your profile" reference: a white card on
+ * a pale mint wash, a five-step marker, label-left rows and one green action.
+ */
 export const OnboardingWizard = ({
   onComplete,
   onCancel,
@@ -13,7 +42,6 @@ export const OnboardingWizard = ({
 }: {
   onComplete: (data: OnboardingData) => void;
   onCancel?: () => void;
-  /** Signed-in flow: the wizard sits inside the account frame, not full screen. */
   embedded?: boolean;
 }) => {
   const [step, setStep] = useState(1);
@@ -35,246 +63,324 @@ export const OnboardingWizard = ({
     budget: 'medium',
   });
 
-  const updateField = (key: keyof OnboardingData, value: any) => {
-    setFormData(prev => ({ ...prev, [key]: value }));
+  const updateField = (key: keyof OnboardingData, value: unknown) => {
+    setFormData((prev) => ({ ...prev, [key]: value }));
+  };
+
+  const toggleList = (key: 'equipment' | 'injuries', value: string) => {
+    const current = (formData[key] as string[] | undefined) ?? [];
+    updateField(key, current.includes(value) ? current.filter((item) => item !== value) : [...current, value]);
   };
 
   const handleNext = () => {
-    if (step < 4) setStep(step + 1);
+    if (step < 5) setStep(step + 1);
     else {
-      confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 } });
+      confetti({ particleCount: 90, spread: 70, origin: { y: 0.6 }, colors: ['#1D6A52', '#B6FF3C', '#84CC16'] });
       onComplete(formData as OnboardingData);
     }
   };
 
-  const handlePrev = () => {
-    if (step > 1) setStep(step - 1);
-  };
+  const current = STEPS[step - 1];
 
   return (
     <div
-      className={`${
-        embedded ? 'items-start justify-center' : 'min-h-screen items-center bg-white p-6'
-      } relative flex justify-center overflow-x-clip text-slate-900`}
+      className={`${embedded ? '' : 'min-h-screen px-4 py-10 sm:py-14'} relative flex justify-center text-[#3E4A52]`}
+      style={embedded ? undefined : { background: 'linear-gradient(150deg, #EDF6F0 0%, #F7FBF8 45%, #E4F1E9 100%)' }}
     >
-      {!embedded && (
-        <div className="pointer-events-none absolute h-[600px] w-[600px] bg-gradient-to-r from-[rgba(101,163,13,0.10)] to-[rgba(14,116,144,0.10)] blur-[140px]" />
-      )}
-
-      <div className="glass-panel w-full max-w-2xl rounded-3xl border border-slate-200 p-8 sm:p-12 relative z-10 shadow-2xl space-y-8">
-        {/* Progress Header */}
-        <div className="flex items-center justify-between border-b border-slate-200 pb-6">
-          <div className="flex items-center gap-3">
-            {!embedded && <Logo size={21} />}
-            <span className="text-lg font-bold text-slate-900">{t('wizard.title')}</span>
+      <div className="w-full max-w-[760px]">
+        {!embedded && (
+          <div className="mb-5 flex items-center justify-between">
+            <LanguageToggle />
+            {onCancel && (
+              <button onClick={onCancel} className="text-[11.5px] font-semibold uppercase tracking-[0.14em] text-[#6B7A74] hover:text-[#1D6A52]">
+                {t('wizard.cancel')}
+              </button>
+            )}
           </div>
-          <span className="whitespace-nowrap text-[11px] font-semibold uppercase tracking-wider text-[#2F4A42] sm:text-xs">
-            <span className="sm:hidden">{t('wizard.stepShort', { n: step })}</span>
-            <span className="hidden sm:inline">{t('wizard.step', { n: step })}</span>
-          </span>
-          {!embedded && <LanguageToggle className="mr-3" />}
-          {onCancel && (
-            <button
-              onClick={onCancel}
-              aria-label="Cancel and return to the site"
-              className="text-slate-500 hover:text-slate-900 transition-colors text-xs font-semibold uppercase tracking-wider"
-            >
-              {t('wizard.cancel')}
-            </button>
-          )}
-        </div>
+        )}
 
-        {/* Step Content */}
-        <AnimatePresence mode="wait">
-          {step === 1 && (
-            <motion.div key="step1" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} className="space-y-6">
-              <h2 className="text-2xl font-bold">{t('wizard.s1.title')}</h2>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                <div>
-                  <label className="text-xs text-slate-600 font-semibold uppercase tracking-wider">{t('wizard.age')}</label>
-                  <input
-                    type="number"
-                    value={formData.age}
-                    onChange={e => updateField('age', Number(e.target.value))}
-                    className="w-full mt-2 bg-white border border-slate-300 rounded-xl px-4 py-3 text-slate-900 focus:border-[#3E5A52] outline-none transition-colors"
-                  />
-                </div>
-                <div>
-                  <label className="text-xs text-slate-600 font-semibold uppercase tracking-wider">{t('wizard.sex')}</label>
-                  <select
-                    value={formData.sex}
-                    onChange={e => updateField('sex', e.target.value)}
-                    className="w-full mt-2 bg-white border border-slate-300 rounded-xl px-4 py-3 text-slate-900 focus:border-[#3E5A52] outline-none transition-colors"
+        <div className="rounded-[10px] bg-white px-5 pb-6 pt-6 shadow-[0_30px_70px_-50px_rgba(16,32,26,0.45)] sm:px-12 sm:pb-8 sm:pt-8">
+          <div className="flex items-center justify-between gap-3 sm:justify-center">
+            <h1 className="text-center text-[17px] font-semibold text-[#3E4A52]">{t('wizard.title')}</h1>
+            <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#8A9299] sm:hidden">
+              {t('wizard.stepShort', { n: step })}
+            </span>
+          </div>
+
+          {/* stepper */}
+          <ol className="mt-6 flex items-start justify-between gap-1 sm:mt-7" aria-label={t('wizard.step', { n: step })}>
+            {STEPS.map((item, index) => {
+              const n = index + 1;
+              const done = n < step;
+              const active = n === step;
+              return (
+                <li key={item.label} className="relative flex min-w-0 flex-1 flex-col items-center">
+                  {index > 0 && (
+                    <span
+                      aria-hidden
+                      className="absolute right-1/2 top-[15px] h-[2px] w-full"
+                      style={{ background: done || active ? GREEN : '#E1E5E3' }}
+                    />
+                  )}
+                  <span
+                    aria-hidden
+                    className="relative grid h-[30px] w-[30px] place-items-center rounded-full text-[12px] font-bold"
+                    style={
+                      done
+                        ? { background: GREEN, color: '#fff' }
+                        : active
+                          ? { background: '#fff', color: GREEN, boxShadow: `inset 0 0 0 2px ${GREEN}` }
+                          : { background: '#fff', color: '#A7B2AD', boxShadow: 'inset 0 0 0 1px #DCE3E0' }
+                    }
                   >
-                    <option value="male">{t('wizard.sex.male')}</option>
-                    <option value="female">{t('wizard.sex.female')}</option>
-                    <option value="other">{t('wizard.sex.other')}</option>
-                  </select>
-                </div>
-                <div>
-                  <label className="text-xs text-slate-600 font-semibold uppercase tracking-wider">{t('wizard.height')}</label>
-                  <input
-                    type="number"
-                    value={formData.heightCm}
-                    onChange={e => updateField('heightCm', Number(e.target.value))}
-                    className="w-full mt-2 bg-white border border-slate-300 rounded-xl px-4 py-3 text-slate-900 focus:border-[#3E5A52] outline-none transition-colors"
-                  />
-                </div>
-                <div>
-                  <label className="text-xs text-slate-600 font-semibold uppercase tracking-wider">{t('wizard.weight')}</label>
-                  <input
-                    type="number"
-                    value={formData.weightKg}
-                    onChange={e => updateField('weightKg', Number(e.target.value))}
-                    className="w-full mt-2 bg-white border border-slate-300 rounded-xl px-4 py-3 text-slate-900 focus:border-[#3E5A52] outline-none transition-colors"
-                  />
-                </div>
-              </div>
-            </motion.div>
-          )}
+                    {done ? '✓' : n}
+                  </span>
+                  <span
+                    className="mt-2 max-w-[62px] text-center text-[9px] leading-[1.15] sm:max-w-[86px] sm:text-[10.5px]"
+                    style={{ color: done || active ? GREEN : '#A7B2AD' }}
+                  >
+                    {t(item.label)}
+                  </span>
+                </li>
+              );
+            })}
+          </ol>
 
-          {step === 2 && (
-            <motion.div key="step2" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} className="space-y-6">
-              <h2 className="text-2xl font-bold">{t('wizard.s2.title')}</h2>
-              <div className="space-y-4">
-                <label className="text-xs text-slate-600 font-semibold uppercase tracking-wider">{t('wizard.goal.q')}</label>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  {[
-                    { id: 'build_muscle', title: t('wizard.goal.build_muscle'), desc: t('wizard.goal.build_muscle.desc') },
-                    { id: 'lose_fat', title: t('wizard.goal.lose_fat'), desc: t('wizard.goal.lose_fat.desc') },
-                    { id: 'recomp', title: t('wizard.goal.recomp'), desc: t('wizard.goal.recomp.desc') },
-                    { id: 'athletic_performance', title: t('wizard.goal.athletic_performance'), desc: t('wizard.goal.athletic_performance.desc') }
-                  ].map(g => (
-                    <div
-                      key={g.id}
-                      onClick={() => updateField('goal', g.id)}
-                      className={`glass-card p-4 rounded-2xl border cursor-pointer transition-all ${formData.goal === g.id ? 'border-[#3E5A52] bg-[#E7F0EC]' : 'border-slate-200'}`}
+          {/* section header */}
+          <div className="mt-8 border-b border-[#EAEEEC] pb-3">
+            <p className="text-[12px] font-bold uppercase tracking-[0.12em] text-[#3E4A52]">{t(current.section)}</p>
+            <p className="mt-1 text-[11.5px] text-[#8A9299]">{t(current.help)}</p>
+          </div>
+
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={step}
+              initial={{ opacity: 0, x: 12 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -12 }}
+              transition={{ duration: 0.18 }}
+              className="mt-5 space-y-3.5"
+            >
+              {step === 1 && (
+                <>
+                  <Row label={t('wizard.age')}>
+                    <input
+                      type="number"
+                      min={13}
+                      max={100}
+                      value={formData.age ?? ''}
+                      onChange={(e) => updateField('age', Number(e.target.value))}
+                      className={fieldBase}
+                    />
+                  </Row>
+                  <Row label={t('wizard.sex')}>
+                    <select value={formData.sex} onChange={(e) => updateField('sex', e.target.value)} className={fieldBase}>
+                      <option value="male">{t('wizard.sex.male')}</option>
+                      <option value="female">{t('wizard.sex.female')}</option>
+                      <option value="other">{t('wizard.sex.other')}</option>
+                    </select>
+                  </Row>
+                  <Row label={t('wizard.activity')}>
+                    <select
+                      value={formData.activityLevel}
+                      onChange={(e) => updateField('activityLevel', e.target.value)}
+                      className={fieldBase}
                     >
-                      <p className="font-bold text-slate-900">{g.title}</p>
-                      <p className="text-xs text-slate-600 mt-1">{g.desc}</p>
+                      {ACTIVITY.map((level) => (
+                        <option key={level} value={level}>
+                          {t(`wizard.act.${level}` as TKey)}
+                        </option>
+                      ))}
+                    </select>
+                  </Row>
+                </>
+              )}
+
+              {step === 2 && (
+                <>
+                  <Row label={t('wizard.height')}>
+                    <input
+                      type="number"
+                      value={formData.heightCm ?? ''}
+                      onChange={(e) => updateField('heightCm', Number(e.target.value))}
+                      className={fieldBase}
+                    />
+                  </Row>
+                  <Row label={t('wizard.weight')}>
+                    <input
+                      type="number"
+                      value={formData.weightKg ?? ''}
+                      onChange={(e) => updateField('weightKg', Number(e.target.value))}
+                      className={fieldBase}
+                    />
+                  </Row>
+                  <Row label={t('wizard.bodyfat')}>
+                    <input
+                      type="number"
+                      value={formData.bodyfatPct ?? ''}
+                      onChange={(e) => updateField('bodyfatPct', Number(e.target.value))}
+                      className={fieldBase}
+                      placeholder="—"
+                    />
+                  </Row>
+                </>
+              )}
+
+              {step === 3 && (
+                <>
+                  <Row label={t('wizard.goal.q')}>
+                    <select value={formData.goal} onChange={(e) => updateField('goal', e.target.value)} className={`${fieldBase} sm:max-w-[280px]`}>
+                      {GOALS.map((goal) => (
+                        <option key={goal} value={goal}>
+                          {t(`wizard.goal.${goal}` as TKey)}
+                        </option>
+                      ))}
+                    </select>
+                  </Row>
+                  <Row label={t('wizard.experience')}>
+                    <select
+                      value={formData.experience}
+                      onChange={(e) => updateField('experience', e.target.value)}
+                      className={`${fieldBase} sm:max-w-[220px]`}
+                    >
+                      {EXPERIENCE.map((level) => (
+                        <option key={level} value={level}>
+                          {t(`wizard.exp.${level}` as TKey)}
+                        </option>
+                      ))}
+                    </select>
+                  </Row>
+                  <Row label={t('wizard.activity')}>
+                    <select
+                      value={formData.activityLevel}
+                      onChange={(e) => updateField('activityLevel', e.target.value)}
+                      className={fieldBase}
+                    >
+                      {ACTIVITY.map((level) => (
+                        <option key={level} value={level}>
+                          {t(`wizard.act.${level}` as TKey)}
+                        </option>
+                      ))}
+                    </select>
+                  </Row>
+                </>
+              )}
+
+              {step === 4 && (
+                <>
+                  <Row label={t('wizard.equipment.q')}>
+                    <div className="flex flex-wrap gap-1.5">
+                      {EQUIPMENT.map((eq) => {
+                        const on = formData.equipment?.includes(eq);
+                        return (
+                          <button
+                            key={eq}
+                            type="button"
+                            onClick={() => toggleList('equipment', eq)}
+                            aria-pressed={on}
+                            className="rounded-full border px-3 py-1.5 text-[11.5px] font-semibold capitalize transition-colors"
+                            style={
+                              on
+                                ? { borderColor: GREEN, background: 'rgba(29,106,82,0.10)', color: GREEN }
+                                : { borderColor: '#DCE3E0', color: '#6B7A74' }
+                            }
+                          >
+                            {t(`wizard.eq.${eq}` as TKey)}
+                          </button>
+                        );
+                      })}
                     </div>
-                  ))}
-                </div>
-              </div>
+                  </Row>
+                  <Row label={t('wizard.injuries.q')}>
+                    <div className="flex flex-wrap gap-1.5">
+                      {INJURY_AREAS.map((area: InjuryArea) => {
+                        const on = (formData.injuries ?? []).includes(area);
+                        return (
+                          <button
+                            key={area}
+                            type="button"
+                            onClick={() => toggleList('injuries', area)}
+                            aria-pressed={on}
+                            className="rounded-full border px-3 py-1.5 text-[11.5px] font-semibold transition-colors"
+                            style={
+                              on
+                                ? { borderColor: '#C98A1B', background: 'rgba(245,165,36,0.14)', color: '#8A5E12' }
+                                : { borderColor: '#DCE3E0', color: '#6B7A74' }
+                            }
+                          >
+                            {t(`wizard.inj.${area}` as TKey)}
+                          </button>
+                        );
+                      })}
+                    </div>
+                    <p className="mt-1.5 text-[10.5px] text-[#A7B2AD]">{t('wizard.injuries.optional')}</p>
+                  </Row>
+                </>
+              )}
+
+              {step === 5 && (
+                <>
+                  <Row label={t('wizard.diet')}>
+                    <select
+                      value={formData.dietPreference}
+                      onChange={(e) => updateField('dietPreference', e.target.value)}
+                      className={fieldBase}
+                    >
+                      {DIETS.map((diet) => (
+                        <option key={diet} value={diet}>
+                          {t(`wizard.diet.${diet}` as TKey)}
+                        </option>
+                      ))}
+                    </select>
+                  </Row>
+                  <Row label={t('wizard.budget')}>
+                    <select
+                      value={formData.budget}
+                      onChange={(e) => updateField('budget', e.target.value)}
+                      className={`${fieldBase} sm:max-w-[220px]`}
+                    >
+                      {BUDGETS.map((budget) => (
+                        <option key={budget} value={budget}>
+                          {t(`wizard.budget.${budget}` as TKey)}
+                        </option>
+                      ))}
+                    </select>
+                  </Row>
+                  <Row label={t('wizard.sleep')}>
+                    <input
+                      type="number"
+                      min={1}
+                      max={24}
+                      value={formData.sleepHours ?? ''}
+                      onChange={(e) => updateField('sleepHours', Number(e.target.value))}
+                      className={`${fieldBase} sm:max-w-[120px]`}
+                    />
+                  </Row>
+                </>
+              )}
             </motion.div>
-          )}
+          </AnimatePresence>
 
-          {step === 3 && (
-            <motion.div key="step3" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} className="space-y-6">
-              <h2 className="text-2xl font-bold">{t('wizard.s3.title')}</h2>
-              <div className="space-y-4">
-                <label className="text-xs text-slate-600 font-semibold uppercase tracking-wider">{t('wizard.equipment.q')}</label>
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                  {['barbell', 'dumbbell', 'rack', 'cables', 'machines', 'bodyweight'].map(eq => {
-                    const selected = formData.equipment?.includes(eq);
-                    return (
-                      <div
-                        key={eq}
-                        onClick={() => {
-                          const current = formData.equipment || [];
-                          const updated = selected ? current.filter(x => x !== eq) : [...current, eq];
-                          updateField('equipment', updated);
-                        }}
-                        className={`glass-card p-3 rounded-xl border text-center cursor-pointer capitalize text-sm font-semibold transition-all ${selected ? 'border-[#3E5A52] bg-[#E7F0EC] text-[#2F4A42]' : 'border-slate-200 text-slate-700'}`}
-                      >
-                        {t(`wizard.eq.${eq}` as TKey)}
-                      </div>
-                    );
-                  })}
-                </div>
-
-                <div className="space-y-3 pt-2">
-                  <div>
-                    <label className="text-xs text-slate-600 font-semibold uppercase tracking-wider">
-                      {t('wizard.injuries.q')}
-                    </label>
-                    <p className="text-[11px] text-slate-500 mt-1">{t('wizard.injuries.optional')}</p>
-                  </div>
-                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                    {INJURY_AREAS.map((area: InjuryArea) => {
-                      const selected = (formData.injuries || []).includes(area);
-                      return (
-                        <div
-                          key={area}
-                          role="checkbox"
-                          aria-checked={selected}
-                          tabIndex={0}
-                          onClick={() => {
-                            const current = formData.injuries || [];
-                            const updated = selected ? current.filter((x) => x !== area) : [...current, area];
-                            updateField('injuries', updated);
-                          }}
-                          onKeyDown={(e) => {
-                            if (e.key !== 'Enter' && e.key !== ' ') return;
-                            e.preventDefault();
-                            const current = formData.injuries || [];
-                            const updated = selected ? current.filter((x) => x !== area) : [...current, area];
-                            updateField('injuries', updated);
-                          }}
-                          className={`p-3 rounded-xl border text-center cursor-pointer text-sm font-semibold transition-all ${
-                            selected
-                              ? 'border-amber-400 bg-amber-50 text-amber-900'
-                              : 'border-slate-200 text-slate-700 hover:border-amber-300 hover:bg-amber-50/40'
-                          }`}
-                        >
-                          {t(`wizard.inj.${area}` as TKey)}
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
-              </div>
-            </motion.div>
-          )}
-
-          {step === 4 && (
-            <motion.div key="step4" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} className="space-y-6">
-              <h2 className="text-2xl font-bold">{t('wizard.s4.title')}</h2>
-              <div className="space-y-4">
-                <div>
-                  <label className="text-xs text-slate-600 font-semibold uppercase tracking-wider">{t('wizard.diet')}</label>
-                  <select
-                    value={formData.dietPreference}
-                    onChange={e => updateField('dietPreference', e.target.value)}
-                    className="w-full mt-2 bg-white border border-slate-300 rounded-xl px-4 py-3 text-slate-900 focus:border-[#3E5A52] outline-none transition-colors"
-                  >
-                    <option value="standard">{t('wizard.diet.standard')}</option>
-                    <option value="vegetarian">{t('wizard.diet.vegetarian')}</option>
-                    <option value="vegan">{t('wizard.diet.vegan')}</option>
-                    <option value="keto">{t('wizard.diet.keto')}</option>
-                    <option value="paleo">{t('wizard.diet.paleo')}</option>
-                  </select>
-                </div>
-                <div>
-                  <label className="text-xs text-slate-600 font-semibold uppercase tracking-wider">{t('wizard.sleep')}</label>
-                  <input
-                    type="number"
-                    value={formData.sleepHours}
-                    onChange={e => updateField('sleepHours', Number(e.target.value))}
-                    className="w-full mt-2 bg-white border border-slate-300 rounded-xl px-4 py-3 text-slate-900 focus:border-[#3E5A52] outline-none transition-colors"
-                  />
-                </div>
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-
-        {/* Footer Actions */}
-        <div className="flex items-center justify-between pt-6 border-t border-slate-200">
-          {step > 1 ? (
+          <div className="mt-8 flex items-center justify-between border-t border-[#EAEEEC] pt-4">
+            {step > 1 ? (
+              <button
+                onClick={() => setStep(step - 1)}
+                className="inline-flex items-center gap-1 text-[12.5px] font-semibold"
+                style={{ color: GREEN }}
+              >
+                <ChevronLeft size={15} /> {t('wizard.back')}
+              </button>
+            ) : (
+              <span />
+            )}
             <button
-              onClick={handlePrev}
-              className="px-6 py-2.5 rounded-full glass-panel border border-slate-200 text-slate-900 font-semibold text-sm hover:bg-slate-100 transition-all flex items-center gap-2"
+              onClick={handleNext}
+              className="inline-flex items-center gap-1 rounded-[5px] px-5 py-2 text-[12.5px] font-bold text-white transition-opacity hover:opacity-90"
+              style={{ background: GREEN }}
             >
-              <ArrowLeft size={16} /> {t('wizard.back')}
+              {step === 5 ? t('wizard.generate') : t('wizard.continue')} <ChevronRight size={15} />
             </button>
-          ) : <div />}
-          <button
-            onClick={handleNext}
-            className="px-8 py-3 rounded-full bg-[#E9B93B] text-[#23352F] font-extrabold text-sm hover:shadow-[0_10px_24px_-10px_rgba(233,185,59,0.9)] transition-all flex items-center gap-2"
-          >
-            {step === 4 ? t('wizard.generate') : t('wizard.continue')} <ArrowRight size={16} />
-          </button>
+          </div>
         </div>
       </div>
     </div>

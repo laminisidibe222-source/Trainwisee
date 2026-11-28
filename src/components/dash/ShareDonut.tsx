@@ -16,7 +16,7 @@ export const ShareDonut = ({ proteinG, carbsG, fatG, kcal }: { proteinG: number;
   const slices: Slice[] = [
     { key: 'protein', label: t('dial.protein'), grams: proteinG, kcal: proteinG * 4, color: C.mustard },
     { key: 'carbs', label: t('dial.carbs'), grams: carbsG, kcal: carbsG * 4, color: C.teal },
-    { key: 'fat', label: t('dial.fat'), grams: fatG, kcal: fatG * 9, color: C.panel },
+    { key: 'fat', label: t('dial.fat'), grams: fatG, kcal: fatG * 9, color: C.ink },
   ];
   const total = slices.reduce((a, s) => a + s.kcal, 0) || 1;
   const top = slices.reduce((a, s) => (s.kcal > a.kcal ? s : a), slices[0]);
