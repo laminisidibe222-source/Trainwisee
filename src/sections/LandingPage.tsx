@@ -248,6 +248,37 @@ export const LandingPage = ({
         </div>
       </header>
 
+
+      {/* 2b. Photo strip — what the product produces, in three pictures */}
+      <section aria-label={t('landing.photos.kicker')} className="px-6 pb-4">
+        <div className="max-w-7xl mx-auto">
+          <p className="text-xs font-semibold uppercase tracking-widest text-slate-500 mb-4">
+            {t('landing.photos.kicker')}
+          </p>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            {[
+              { src: '/images/strength.jpg', label: 'landing.photo1.label', sub: 'landing.photo1.sub' },
+              { src: '/images/nutrition.jpg', label: 'landing.photo2.label', sub: 'landing.photo2.sub' },
+              { src: '/images/running.jpg', label: 'landing.photo3.label', sub: 'landing.photo3.sub' },
+            ].map((photo) => (
+              <figure key={photo.src} className="group relative overflow-hidden rounded-3xl border border-slate-200 bg-slate-100">
+                <img
+                  src={photo.src}
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                  className="h-44 w-full object-cover transition-transform duration-700 group-hover:scale-[1.03] sm:h-52"
+                />
+                <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/55 to-transparent p-4 text-white">
+                  <p className="text-sm font-bold">{t(photo.label as TKey)}</p>
+                  <p className="mt-0.5 text-[11.5px] leading-snug text-white/80">{t(photo.sub as TKey)}</p>
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+        </div>
+      </section>
+
       {/* 3. Trust Bar */}
       <section className="border-y border-slate-200 bg-white/80 py-10 px-6">
         <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-8 text-slate-600">
@@ -288,7 +319,14 @@ export const LandingPage = ({
         </div>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
           {steps.map((s, i) => (
-            <div key={i} className="glass-card p-8 rounded-3xl border border-slate-200 space-y-6 relative overflow-hidden">
+            <div key={i} className="glass-card p-6 rounded-3xl border border-slate-200 space-y-5 relative overflow-hidden">
+              <img
+                src={['/images/running.jpg', '/images/strength.jpg', '/images/recovery.jpg'][i]}
+                alt=""
+                loading="lazy"
+                decoding="async"
+                className="h-40 w-full rounded-2xl object-cover"
+              />
               <div className="text-5xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-lime-400/50 to-transparent">
                 {s.step}
               </div>
