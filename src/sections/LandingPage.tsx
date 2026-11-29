@@ -22,6 +22,15 @@ import {
 import { startCheckout, type User } from '../lib/api';
 import { PLANS, money, type PlanId } from '../lib/plans';
 import { planText, LanguageToggle, useI18n, type TKey } from '../i18n';
+import Tilt3D from '../components/Tilt3D';
+
+
+const GALLERY: { src: string; span: string; height: string; label: TKey; sub: TKey; chip: TKey }[] = [
+  { src: '/images/strength.jpg', span: 'lg:col-span-7', height: 'h-[300px] sm:h-[340px]', label: 'landing.ph.g1.label', sub: 'landing.ph.g1.sub', chip: 'landing.ph.g1.chip' },
+  { src: '/images/running.jpg', span: 'lg:col-span-5', height: 'h-[300px] sm:h-[340px]', label: 'landing.ph.g2.label', sub: 'landing.ph.g2.sub', chip: 'landing.ph.g2.chip' },
+  { src: '/images/nutrition.jpg', span: 'lg:col-span-5', height: 'h-[260px]', label: 'landing.ph.g3.label', sub: 'landing.ph.g3.sub', chip: 'landing.ph.g3.chip' },
+  { src: '/images/recovery.jpg', span: 'lg:col-span-7', height: 'h-[260px]', label: 'landing.ph.g4.label', sub: 'landing.ph.g4.sub', chip: 'landing.ph.g4.chip' },
+];
 
 const MOMENTS: TKey[] = ['landing.marquee.1', 'landing.marquee.2', 'landing.marquee.3', 'landing.marquee.4', 'landing.marquee.5', 'landing.marquee.6'];
 const DEMO_EXERCISES = ['Back squat', 'Overhead press', 'Barbell row', 'Front squat'];
@@ -326,17 +335,60 @@ export const LandingPage = ({
         </div>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
           {steps.map((s, i) => (
-            <div key={i} className="relative overflow-hidden rounded-[22px] border border-slate-200 bg-white">
-              <div className="relative">
-                <img src={s.image} alt="" loading="lazy" decoding="async" className="h-44 w-full object-cover" />
-                <span className="absolute left-3 top-3 rounded-full bg-white/90 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-slate-700">
-                  {s.step}
-                </span>
+            <div key={i} className="relative rounded-[22px] border border-slate-200 bg-white">
+              <div className="p-2.5 pb-0">
+                <Tilt3D max={11} baseX={6} baseY={-9} radius={18} idle={false}>
+                  <div className="tw-photo h-44 w-full">
+                    <img src={s.image} alt="" loading="lazy" decoding="async" />
+                    <span className="tw-photo-scrim" aria-hidden="true" />
+                    <span className="tw-photo-shadow" aria-hidden="true" />
+                    <span className="absolute left-3 top-3 rounded-full bg-white/95 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-slate-700">
+                      {s.step}
+                    </span>
+                  </div>
+                </Tilt3D>
               </div>
               <div className="p-5">
                 <h3 className="text-[16px] font-bold text-slate-900">{t(s.title)}</h3>
                 <p className="mt-1.5 text-slate-600 text-[12.5px] leading-relaxed">{t(s.desc)}</p>
               </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* 3D photo gallery */}
+      <section id="moments" className="py-24 px-6 max-w-7xl mx-auto border-t border-slate-200">
+        <div className="flex flex-col justify-between gap-6 sm:flex-row sm:items-end mb-10">
+          <div className="max-w-2xl space-y-3">
+            <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-lime-700">{t('landing.gallery.kicker')}</p>
+            <h2 className="section-title">{t('landing.gallery.title')}</h2>
+          </div>
+          <p className="text-slate-600 text-[13.5px] max-w-[280px] leading-relaxed">{t('landing.gallery.sub')}</p>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-5">
+          {GALLERY.map((shot, index) => (
+            <div key={shot.src} className={shot.span}>
+              <Tilt3D max={10} baseX={index % 2 === 0 ? 8 : -6} baseY={index % 2 === 0 ? -10 : 9} radius={20} idle={false}>
+                <div className={`tw-photo ${shot.height}`}>
+                  <img src={shot.src} alt={t(shot.label)} loading="lazy" decoding="async" />
+                  <span className="tw-photo-scrim" aria-hidden="true" />
+                  <span className="tw-photo-shadow" aria-hidden="true" />
+
+                  <div className="absolute inset-x-4 bottom-4 z-10">
+                    <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#B6FF3C]">{t(shot.label)}</p>
+                    <p className="mt-1 text-[13.5px] leading-snug text-white/85">{t(shot.sub)}</p>
+                  </div>
+
+                  <div className="tw-chip tw-float tw-depth-2" style={{ top: 14, left: 14 }}>
+                    <span className="tw-chip-dot">
+                      <Activity size={12} />
+                    </span>
+                    <span>{t(shot.chip)}</span>
+                  </div>
+                </div>
+              </Tilt3D>
             </div>
           ))}
         </div>
