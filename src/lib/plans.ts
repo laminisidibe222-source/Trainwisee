@@ -11,11 +11,42 @@ export const PLANS: {
   amount: number;
   nameKey: TKey;
   descKey: TKey;
+  featureKeys: TKey[];
   popular: boolean;
 }[] = [
-  { id: 'starter', amount: 9900, nameKey: 'landing.pricing.p1.name', descKey: 'landing.pricing.p1.desc', popular: false },
-  { id: 'pro', amount: 19900, nameKey: 'landing.pricing.p2.name', descKey: 'landing.pricing.p2.desc', popular: true },
-  { id: 'coached', amount: 49900, nameKey: 'landing.pricing.p3.name', descKey: 'landing.pricing.p3.desc', popular: false },
+  {
+    id: 'starter',
+    amount: 9900,
+    nameKey: 'landing.pricing.p1.name',
+    descKey: 'landing.pricing.p1.desc',
+    featureKeys: ['landing.pricing.f.starter.1', 'landing.pricing.f.starter.2', 'landing.pricing.f.starter.3'],
+    popular: false,
+  },
+  {
+    id: 'pro',
+    amount: 19900,
+    nameKey: 'landing.pricing.p2.name',
+    descKey: 'landing.pricing.p2.desc',
+    featureKeys: [
+      'landing.pricing.f.pro.1',
+      'landing.pricing.f.pro.2',
+      'landing.pricing.f.pro.3',
+      'landing.pricing.f.pro.4',
+    ],
+    popular: true,
+  },
+  {
+    id: 'coached',
+    amount: 49900,
+    nameKey: 'landing.pricing.p3.name',
+    descKey: 'landing.pricing.p3.desc',
+    featureKeys: [
+      'landing.pricing.f.coached.1',
+      'landing.pricing.f.coached.2',
+      'landing.pricing.f.coached.3',
+    ],
+    popular: false,
+  },
 ];
 
 export const isPlanId = (value: string | null | undefined): value is PlanId =>

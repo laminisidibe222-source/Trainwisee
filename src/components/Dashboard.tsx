@@ -9,6 +9,7 @@ import {
   Flame,
   Plus,
   RefreshCw,
+  Check,
   Sparkles,
   Target,
   Timer,
@@ -489,42 +490,77 @@ export const Dashboard = ({
               </Card>
             )}
 
-            {/* plan chooser for free accounts, kept small */}
-            {!activePlan && (
-              <Card className="!p-4">
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <div>
-                    <h2 className="text-[13px] font-bold" style={{ color: C.ink }}>{t('dash.upgradeTitle')}</h2>
-                    <p className="mt-0.5 text-[11px] text-[#8A9299]">{t('dash.upgradeSub')}</p>
-                  </div>
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    {PLANS.filter((p) => (p.id as string) !== 'free').map((p) => {
-                      const on = choice === p.id;
-                      return (
-                        <button
-                          key={p.id}
-                          onClick={() => setChoice(p.id)}
-                          aria-pressed={on}
-                          className="rounded-full px-3 py-1.5 text-[11px] font-bold transition-colors"
-                          style={on ? { background: C.mint, color: C.greenDark } : { background: '#F4F6F4', color: '#6B7A74' }}
-                        >
-                          {money(planAmount(p.id), lang)} FCFA
-                        </button>
-                      );
-                    })}
-                    <button
-                      onClick={() => checkout(choice)}
-                      disabled={paying}
-                      className="rounded-full px-3.5 py-1.5 text-[11px] font-bold text-white disabled:opacity-60"
-                      style={{ background: C.green }}
-                    >
-                      {paying ? t('plans.opening') : t('dash.pay')}
-                    </button>
-                  </div>
+            {/* forfaits — features first, then the price */}
+            <section className="rounded-2xl p-4 sm:p-5" style={{ background: '#F7FAF8', border: `1px solid ${C.line}` }}>
+              <div className="flex flex-wrap items-end justify-between gap-2">
+                <div>
+                  <h2 className="text-[13.5px] font-bold" style={{ color: C.ink }}>{t('landing.eyebrow.pricing')}</h2>
+                  <p className="mt-0.5 text-[11px] text-[#8A9299]">{t('landing.pricing.sub')}</p>
                 </div>
-                {payError && <p className="mt-2 text-[11px] text-rose-600">{t('dash.payError')}</p>}
-              </Card>
-            )}
+                {activePlan && (
+                  <span className="rounded-full px-2.5 py-1 text-[10px] font-bold" style={{ background: C.mint, color: C.greenDark }}>
+                    {t('dash.plan')} {activePlan}
+                  </span>
+                )}
+              </div>
+
+              <div className="mt-3 grid gap-3 md:grid-cols-3">
+                {PLANS.map((p) => {
+                  const isCurrent = activePlan === p.id;
+                  const selected = choice === p.id;
+                  return (
+                    <div
+                      key={p.id}
+                      className="relative flex flex-col rounded-2xl bg-white p-4 transition-shadow"
+                      style={{
+                        border: `1px solid ${selected || p.popular ? C.green : C.line}`,
+                        boxShadow: selected ? '0 18px 40px -32px rgba(16,32,26,0.75)' : undefined,
+                      }}
+                    >
+                      {p.popular && !isCurrent && (
+                        <span className="absolute -top-2.5 left-4 rounded-full px-2 py-0.5 text-[9px] font-bold uppercase tracking-[0.1em] text-white" style={{ background: C.green }}>
+                          {t('landing.pricing.popular')}
+                        </span>
+                      )}
+                      {isCurrent && (
+                        <span className="absolute -top-2.5 left-4 rounded-full px-2 py-0.5 text-[9px] font-bold uppercase tracking-[0.1em] text-white" style={{ background: C.green }}>
+                          {t('dash.current')}
+                        </span>
+                      )}
+
+                      <p className="text-[12.5px] font-bold" style={{ color: C.ink }}>{t(p.nameKey)}</p>
+                      <p className="mt-0.5 text-[10.5px] leading-snug text-[#8A9299]">{t(p.descKey)}</p>
+
+                      <p className="mt-2 font-display text-[22px] font-extrabold leading-none tabular-nums" style={{ color: C.ink }}>
+                        {money(p.amount, lang)}
+                        <span className="ml-1 text-[10px] font-semibold text-[#8A9299]">FCFA</span>
+                      </p>
+
+                      <ul className="mt-3 flex-1 space-y-1.5">
+                        {p.featureKeys.map((key) => (
+                          <li key={key} className="flex items-start gap-1.5 text-[11px] leading-snug text-[#5E6B66]">
+                            <Check size={12} className="mt-0.5 shrink-0" style={{ color: C.green }} />
+                            {t(key)}
+                          </li>
+                        ))}
+                      </ul>
+
+                      <button
+                        onClick={() => (isCurrent ? onOpenPlans() : (setChoice(p.id), checkout(p.id)))}
+                        disabled={paying || isCurrent}
+                        className="mt-3 w-full rounded-lg px-3 py-2 text-[11.5px] font-bold transition-colors disabled:opacity-70"
+                        style={isCurrent ? { background: C.mint, color: C.greenDark } : { background: C.green, color: '#fff' }}
+                      >
+                        {isCurrent ? t('dash.current') : paying && selected ? t('landing.pricing.redirecting') : t('landing.pricing.pay', { price: `${money(p.amount, lang)} FCFA` })}
+                      </button>
+                    </div>
+                  );
+                })}
+              </div>
+
+              <p className="mt-2.5 text-[10.5px] text-[#8A9299]">{t('landing.pricing.note')}</p>
+              {payError && <p className="mt-1 text-[11px] text-rose-600">{t('dash.payError')}</p>}
+            </section>
           </div>
         )}
       </Shell>

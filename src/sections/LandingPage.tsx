@@ -5,10 +5,26 @@ const HeroScene = React.lazy(() =>
   import('../three/HeroScene').then((m) => ({ default: m.HeroScene }))
 );
 import { Logo, Avatar } from '../components/Logo';
-import { ArrowRight, Activity, Zap, ShieldCheck, Download, Sparkles, Check, Menu, X, LogIn, LogOut } from 'lucide-react';
+import {
+  ArrowRight,
+  Activity,
+  Zap,
+  ShieldCheck,
+  Download,
+  Sparkles,
+  Check,
+  Menu,
+  X,
+  LogIn,
+  LogOut,
+  ChevronDown,
+} from 'lucide-react';
 import { startCheckout, type User } from '../lib/api';
 import { PLANS, money, type PlanId } from '../lib/plans';
-import { LanguageToggle, useI18n, type TKey } from '../i18n';
+import { planText, LanguageToggle, useI18n, type TKey } from '../i18n';
+
+const MOMENTS: TKey[] = ['landing.marquee.1', 'landing.marquee.2', 'landing.marquee.3', 'landing.marquee.4', 'landing.marquee.5', 'landing.marquee.6'];
+const DEMO_EXERCISES = ['Back squat', 'Overhead press', 'Barbell row', 'Front squat'];
 
 export const LandingPage = ({
   onGetBlueprint,
@@ -30,7 +46,9 @@ export const LandingPage = ({
   const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false);
   const [paying, setPaying] = React.useState<string | null>(null);
   const [payError, setPayError] = React.useState(false);
+  const [openFaq, setOpenFaq] = React.useState<number | null>(0);
   const { t, lang } = useI18n();
+  const pt = (text: string) => planText(lang, text);
 
   const navLinks: { href: string; key: TKey }[] = [
     { href: '#features', key: 'nav.features' },
@@ -41,23 +59,36 @@ export const LandingPage = ({
   ];
 
   const features: { icon: React.ReactNode; title: TKey; desc: TKey }[] = [
-    { icon: <Activity className="text-lime-700" size={24} />, title: 'landing.features.f1.title', desc: 'landing.features.f1.desc' },
-    { icon: <Zap className="text-cyan-700" size={24} />, title: 'landing.features.f2.title', desc: 'landing.features.f2.desc' },
-    { icon: <ShieldCheck className="text-lime-700" size={24} />, title: 'landing.features.f3.title', desc: 'landing.features.f3.desc' },
-    { icon: <Download className="text-cyan-700" size={24} />, title: 'landing.features.f4.title', desc: 'landing.features.f4.desc' },
-    { icon: <Sparkles className="text-lime-700" size={24} />, title: 'landing.features.f5.title', desc: 'landing.features.f5.desc' },
-    { icon: <Check className="text-cyan-700" size={24} />, title: 'landing.features.f6.title', desc: 'landing.features.f6.desc' },
+    { icon: <Activity className="text-lime-700" size={22} />, title: 'landing.features.f1.title', desc: 'landing.features.f1.desc' },
+    { icon: <Zap className="text-cyan-700" size={22} />, title: 'landing.features.f2.title', desc: 'landing.features.f2.desc' },
+    { icon: <ShieldCheck className="text-lime-700" size={22} />, title: 'landing.features.f3.title', desc: 'landing.features.f3.desc' },
+    { icon: <Download className="text-cyan-700" size={22} />, title: 'landing.features.f4.title', desc: 'landing.features.f4.desc' },
+    { icon: <Sparkles className="text-lime-700" size={22} />, title: 'landing.features.f5.title', desc: 'landing.features.f5.desc' },
+    { icon: <Check className="text-cyan-700" size={22} />, title: 'landing.features.f6.title', desc: 'landing.features.f6.desc' },
   ];
 
-  const steps: { step: string; title: TKey; desc: TKey }[] = [
-    { step: '01', title: 'landing.how.s1.title', desc: 'landing.how.s1.desc' },
-    { step: '02', title: 'landing.how.s2.title', desc: 'landing.how.s2.desc' },
-    { step: '03', title: 'landing.how.s3.title', desc: 'landing.how.s3.desc' },
+  const steps: { step: string; title: TKey; desc: TKey; image: string }[] = [
+    { step: '01', title: 'landing.how.s1.title', desc: 'landing.how.s1.desc', image: '/images/running.jpg' },
+    { step: '02', title: 'landing.how.s2.title', desc: 'landing.how.s2.desc', image: '/images/strength.jpg' },
+    { step: '03', title: 'landing.how.s3.title', desc: 'landing.how.s3.desc', image: '/images/recovery.jpg' },
   ];
 
-  // Prices come from one shared list so in-app upgrades and this page agree.
-  const tiers = PLANS.map((p) => ({ ...p, name: p.nameKey, desc: p.descKey }));
+  const faqs: { q: TKey; a: TKey }[] = [
+    { q: 'landing.faq.q1', a: 'landing.faq.a1' },
+    { q: 'landing.faq.q2', a: 'landing.faq.a2' },
+    { q: 'landing.faq.q3', a: 'landing.faq.a3' },
+    { q: 'landing.faq.q4', a: 'landing.faq.a4' },
+    { q: 'landing.faq.q5', a: 'landing.faq.a5' },
+  ];
 
+  const stats: { value: TKey; label: TKey }[] = [
+    { value: 'landing.stats.1.value', label: 'landing.stats.1.label' },
+    { value: 'landing.stats.2.value', label: 'landing.stats.2.label' },
+    { value: 'landing.stats.3.value', label: 'landing.stats.3.label' },
+    { value: 'landing.stats.4.value', label: 'landing.stats.4.label' },
+  ];
+
+  const tiers = PLANS;
   const fmt = (n: number) => money(n, lang);
 
   const buy = async (id: PlanId) => {
@@ -75,10 +106,9 @@ export const LandingPage = ({
 
   return (
     <div className="min-h-screen bg-white text-slate-900 selection:bg-[#B6FF3C] selection:text-black relative overflow-x-clip">
-      {/* Aurora Ambient Lighting */}
       <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[500px] bg-gradient-to-r from-[rgba(101,163,13,0.10)] to-[rgba(14,116,144,0.10)] blur-[120px] pointer-events-none" />
 
-      {/* 1. Navbar */}
+      {/* nav */}
       <nav className="sticky top-0 z-50 glass-panel border-b border-slate-200 px-6 py-4 flex items-center justify-between">
         <button
           onClick={() => (user ? onHome() : window.scrollTo({ top: 0, behavior: 'smooth' }))}
@@ -145,7 +175,6 @@ export const LandingPage = ({
         </button>
       </nav>
 
-      {/* Mobile Menu */}
       {mobileMenuOpen && (
         <div className="md:hidden glass-panel border-b border-slate-200 px-6 py-6 flex flex-col gap-4">
           {navLinks.map((l) => (
@@ -194,255 +223,331 @@ export const LandingPage = ({
         </div>
       )}
 
-      {/* 2. Hero Section */}
-      <header className="relative pt-20 pb-32 px-6 max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-        <div className="lg:col-span-7 space-y-8 z-10">
-          <h1 className="text-5xl sm:text-6xl lg:text-7xl font-extrabold tracking-tight leading-[1.08]">
+      {/* hero */}
+      <header className="relative pt-14 pb-20 lg:pt-20 lg:pb-24 px-6 max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+        <div className="lg:col-span-6 space-y-6 z-10">
+          <span className="inline-flex items-center gap-2 rounded-full border border-lime-500/40 bg-lime-50 px-3.5 py-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-lime-800">
+            <Sparkles size={12} /> {t('landing.badge')}
+          </span>
+          <h1 className="text-5xl sm:text-6xl lg:text-[4.4rem] font-extrabold tracking-tight leading-[1.02]">
             {t('landing.hero.t1')} <br />
-            <span className="text-gradient-lime">{t('landing.hero.t2')}</span>
+            <span className="text-gradient-lime italic">{t('landing.hero.t2')}</span>
           </h1>
-          <p className="text-lg text-slate-600 max-w-xl leading-relaxed">{t('landing.hero.sub')}</p>
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4 pt-4">
+          <p className="text-[17px] text-slate-600 max-w-xl leading-relaxed">{t('landing.hero.sub')}</p>
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-1">
             <button
               onClick={onGetBlueprint}
-              className="px-8 py-4 rounded-full bg-[#B6FF3C] text-black font-bold text-base hover:shadow-[0_10px_30px_rgba(101,163,13,0.4)] transition-all flex items-center justify-center gap-3 transform hover:-translate-y-1"
+              className="px-7 py-3.5 rounded-full bg-[#B6FF3C] text-black font-bold text-[15px] hover:shadow-[0_10px_30px_rgba(101,163,13,0.4)] transition-all flex items-center justify-center gap-2.5 transform hover:-translate-y-0.5"
             >
-              {t('landing.hero.cta')} <ArrowRight size={18} />
+              {t('landing.hero.cta')} <ArrowRight size={17} />
             </button>
             <a
               href="#preview"
-              className="px-8 py-4 rounded-full glass-panel border border-slate-200 text-slate-900 font-semibold text-base hover:bg-slate-100 transition-all text-center"
+              className="px-7 py-3.5 rounded-full glass-panel border border-slate-200 text-slate-900 font-semibold text-[15px] hover:bg-slate-100 transition-all text-center"
             >
               {t('landing.hero.sample')}
             </a>
           </div>
-          <div className="flex flex-wrap items-center gap-x-6 gap-y-2 pt-4 text-xs text-slate-600 font-medium">
-            <div className="flex items-center gap-2"><Check size={16} className="text-lime-700" /> {t('landing.hero.check1')}</div>
-            <div className="flex items-center gap-2"><Check size={16} className="text-lime-700" /> {t('landing.hero.check2')}</div>
-            <div className="flex items-center gap-2"><Check size={16} className="text-lime-700" /> {t('landing.hero.check3')}</div>
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-2 pt-1 text-[11.5px] text-slate-600 font-medium">
+            <div className="flex items-center gap-1.5"><Check size={14} className="text-lime-700" /> {t('landing.hero.check1')}</div>
+            <div className="flex items-center gap-1.5"><Check size={14} className="text-lime-700" /> {t('landing.hero.check2')}</div>
+            <div className="flex items-center gap-1.5"><Check size={14} className="text-lime-700" /> {t('landing.hero.check3')}</div>
           </div>
         </div>
 
-        <div className="lg:col-span-5 relative flex items-center justify-center">
-          <div className="absolute w-[350px] h-[350px] bg-cyan-500/10 rounded-full blur-3xl pointer-events-none" />
-          <div className="glass-panel w-full h-[450px] rounded-3xl relative overflow-hidden flex items-center justify-center border border-slate-200 shadow-2xl">
+        <div className="lg:col-span-6 relative flex items-center justify-center">
+          <div className="absolute w-[380px] h-[380px] bg-cyan-500/10 rounded-full blur-3xl pointer-events-none" />
+          <div className="glass-panel w-full h-[420px] rounded-[26px] relative overflow-hidden flex items-center justify-center border border-slate-200 shadow-[0_40px_80px_-60px_rgba(15,23,42,0.5)]">
             <Suspense fallback={<div className="text-slate-500 animate-pulse">…</div>}>
               <HeroScene />
             </Suspense>
-            {/* Floating Orbiting Data Cards */}
-            <div className="absolute top-6 left-6 glass-panel px-4 py-2.5 rounded-2xl border border-slate-200 flex items-center gap-3 animate-bounce shadow-lg">
-              <div className="w-2.5 h-2.5 rounded-full bg-[#B6FF3C] animate-ping" />
+            <div className="absolute top-5 left-5 glass-panel px-3.5 py-2 rounded-2xl border border-slate-200 flex items-center gap-2.5 shadow-lg">
+              <div className="w-2 h-2 rounded-full bg-[#B6FF3C] animate-ping" />
               <div>
-                <p className="text-[10px] text-slate-600 uppercase tracking-wider font-semibold">{t('landing.float1.label')}</p>
-                <p className="text-sm font-bold text-slate-900">{t('landing.float1.value')}</p>
+                <p className="text-[9px] text-slate-600 uppercase tracking-wider font-semibold">{t('landing.float1.label')}</p>
+                <p className="text-[12px] font-bold text-slate-900">{t('landing.float1.value')}</p>
               </div>
             </div>
-            <div className="absolute bottom-6 right-6 glass-panel px-4 py-2.5 rounded-2xl border border-slate-200 flex items-center gap-3 shadow-lg">
-              <div className="w-8 h-8 rounded-full bg-cyan-500/20 flex items-center justify-center text-cyan-700 font-bold text-xs">kcal</div>
+            <div className="absolute bottom-5 right-5 glass-panel px-3.5 py-2 rounded-2xl border border-slate-200 flex items-center gap-2.5 shadow-lg">
+              <div className="w-7 h-7 rounded-full bg-cyan-500/20 flex items-center justify-center text-cyan-700 font-bold text-[10px]">kcal</div>
               <div>
-                <p className="text-[10px] text-slate-600 uppercase tracking-wider font-semibold">{t('landing.float2.label')}</p>
-                <p className="text-sm font-bold text-slate-900">{t('landing.float2.value')}</p>
+                <p className="text-[9px] text-slate-600 uppercase tracking-wider font-semibold">{t('landing.float2.label')}</p>
+                <p className="text-[12px] font-bold text-slate-900">{t('landing.float2.value')}</p>
               </div>
             </div>
           </div>
         </div>
       </header>
 
-
-      {/* 2b. Photo strip — what the product produces, in three pictures */}
-      <section aria-label={t('landing.photos.kicker')} className="px-6 pb-4">
-        <div className="max-w-7xl mx-auto">
-          <p className="text-xs font-semibold uppercase tracking-widest text-slate-500 mb-4">
-            {t('landing.photos.kicker')}
-          </p>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            {[
-              { src: '/images/strength.jpg', label: 'landing.photo1.label', sub: 'landing.photo1.sub' },
-              { src: '/images/nutrition.jpg', label: 'landing.photo2.label', sub: 'landing.photo2.sub' },
-              { src: '/images/running.jpg', label: 'landing.photo3.label', sub: 'landing.photo3.sub' },
-            ].map((photo) => (
-              <figure key={photo.src} className="group relative overflow-hidden rounded-3xl border border-slate-200 bg-slate-100">
-                <img
-                  src={photo.src}
-                  alt=""
-                  loading="lazy"
-                  decoding="async"
-                  className="h-44 w-full object-cover transition-transform duration-700 group-hover:scale-[1.03] sm:h-52"
-                />
-                <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/55 to-transparent p-4 text-white">
-                  <p className="text-sm font-bold">{t(photo.label as TKey)}</p>
-                  <p className="mt-0.5 text-[11.5px] leading-snug text-white/80">{t(photo.sub as TKey)}</p>
-                </figcaption>
-              </figure>
+      {/* trust + marquee */}
+      <section aria-label={t('landing.trust')} className="border-y border-slate-200 bg-[#FBFCF8] py-6">
+        <p className="px-6 text-center text-[10.5px] font-bold uppercase tracking-[0.22em] text-slate-500">{t('landing.trust')}</p>
+        <div className="relative mt-4 overflow-hidden">
+          <div className="flex w-max animate-marquee gap-2.5">
+            {[...MOMENTS, ...MOMENTS].map((key, index) => (
+              <span
+                key={`${key}-${index}`}
+                className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-[11.5px] font-semibold text-slate-600"
+              >
+                <span className="h-1.5 w-1.5 rounded-full bg-[#B6FF3C]" />
+                {t(key)}
+              </span>
             ))}
           </div>
         </div>
       </section>
 
-      {/* 3. Trust Bar */}
-      <section className="border-y border-slate-200 bg-white/80 py-10 px-6">
-        <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-8 text-slate-600">
-          <p className="text-xs font-semibold uppercase tracking-widest text-slate-600">{t('landing.trust')}</p>
-          <div className="flex flex-wrap items-center gap-10 opacity-70 font-bold tracking-wider text-sm">
-            <span className="hover:text-slate-900 transition-colors">MEN'S HEALTH</span>
-            <span className="hover:text-slate-900 transition-colors">EQUINOX COACHES</span>
-            <span className="hover:text-slate-900 transition-colors">CROSSFIT HQ</span>
-            <span className="hover:text-slate-900 transition-colors">HYROX ELITE</span>
-          </div>
+      {/* features */}
+      <section id="features" className="py-24 px-6 max-w-7xl mx-auto">
+        <div className="text-center max-w-2xl mx-auto mb-14 space-y-3">
+          <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-lime-700">{t('landing.eyebrow.system')}</p>
+          <h2 className="section-title">{t('landing.features.title')}</h2>
+          <p className="text-slate-600 text-[15px]">{t('landing.features.sub')}</p>
         </div>
-      </section>
-
-      {/* 4. Feature Grid */}
-      <section id="features" className="py-28 px-6 max-w-7xl mx-auto">
-        <div className="text-center max-w-3xl mx-auto mb-20 space-y-4">
-          <h2 className="text-3xl sm:text-4xl font-bold tracking-tight">{t('landing.features.title')}</h2>
-          <p className="text-slate-600 text-base">{t('landing.features.sub')}</p>
-        </div>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
           {features.map((f, i) => (
-            <div key={i} className="glass-card p-8 rounded-3xl border border-slate-200 space-y-4 group">
-              <div className="w-12 h-12 rounded-2xl glass-panel flex items-center justify-center border border-slate-200 group-hover:scale-110 transition-transform">
+            <div key={i} className="glass-card p-6 rounded-2xl border border-slate-200 space-y-3 transition-transform hover:-translate-y-0.5">
+              <div className="w-10 h-10 rounded-xl bg-slate-50 flex items-center justify-center border border-slate-200">
                 {f.icon}
               </div>
-              <h3 className="text-xl font-bold text-slate-900">{t(f.title)}</h3>
-              <p className="text-slate-600 text-sm leading-relaxed">{t(f.desc)}</p>
+              <h3 className="text-[15.5px] font-bold text-slate-900">{t(f.title)}</h3>
+              <p className="text-slate-600 text-[13px] leading-relaxed">{t(f.desc)}</p>
             </div>
           ))}
         </div>
       </section>
 
-      {/* 5. How It Works */}
-      <section id="how-it-works" className="py-28 px-6 max-w-7xl mx-auto border-t border-slate-200">
-        <div className="text-center max-w-3xl mx-auto mb-20 space-y-4">
-          <h2 className="text-3xl sm:text-4xl font-bold tracking-tight">{t('landing.how.title')}</h2>
+      {/* how it works */}
+      <section id="how-it-works" className="py-24 px-6 max-w-7xl mx-auto border-t border-slate-200">
+        <div className="text-center max-w-2xl mx-auto mb-14 space-y-3">
+          <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-lime-700">{t('landing.eyebrow.how')}</p>
+          <h2 className="section-title">{t('landing.how.title')}</h2>
           <p className="text-slate-600">{t('landing.how.sub')}</p>
         </div>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
           {steps.map((s, i) => (
-            <div key={i} className="glass-card p-6 rounded-3xl border border-slate-200 space-y-5 relative overflow-hidden">
-              <img
-                src={['/images/running.jpg', '/images/strength.jpg', '/images/recovery.jpg'][i]}
-                alt=""
-                loading="lazy"
-                decoding="async"
-                className="h-40 w-full rounded-2xl object-cover"
-              />
-              <div className="text-5xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-lime-400/50 to-transparent">
-                {s.step}
+            <div key={i} className="relative overflow-hidden rounded-[22px] border border-slate-200 bg-white">
+              <div className="relative">
+                <img src={s.image} alt="" loading="lazy" decoding="async" className="h-44 w-full object-cover" />
+                <span className="absolute left-3 top-3 rounded-full bg-white/90 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-slate-700">
+                  {s.step}
+                </span>
               </div>
-              <h3 className="text-2xl font-bold text-slate-900">{t(s.title)}</h3>
-              <p className="text-slate-600 text-sm leading-relaxed">{t(s.desc)}</p>
+              <div className="p-5">
+                <h3 className="text-[16px] font-bold text-slate-900">{t(s.title)}</h3>
+                <p className="mt-1.5 text-slate-600 text-[12.5px] leading-relaxed">{t(s.desc)}</p>
+              </div>
             </div>
           ))}
         </div>
       </section>
 
-      {/* 6. Blueprint Preview */}
-      <section id="preview" className="py-28 px-6 max-w-7xl mx-auto border-t border-slate-200">
-        <div className="text-center max-w-3xl mx-auto mb-16 space-y-4">
-          <h2 className="text-3xl sm:text-4xl font-bold tracking-tight">{t('landing.preview.title')}</h2>
-          <p className="text-slate-600">{t('landing.preview.sub')}</p>
-        </div>
-        <div className="glass-card rounded-3xl border border-slate-200 p-8 max-w-4xl mx-auto space-y-8 shadow-2xl">
-          <div className="flex flex-col sm:flex-row items-center justify-between border-b border-slate-200 pb-6 gap-4">
-            <div>
-              <p className="text-xs text-lime-700 font-semibold uppercase tracking-wider">{t('landing.preview.badge')}</p>
-              <h3 className="text-2xl font-bold text-slate-900 mt-1">{t('landing.preview.doc')}</h3>
-            </div>
-            <button onClick={onGetBlueprint} className="px-6 py-2.5 rounded-full bg-cyan-500 text-black font-semibold text-sm hover:shadow-[0_8px_20px_rgba(8,145,178,0.3)] transition-all">
-              {t('landing.preview.cta')}
+      {/* preview */}
+      <section id="preview" className="py-24 px-6 max-w-7xl mx-auto border-t border-slate-200">
+        <div className="grid gap-10 lg:grid-cols-[1fr_1.05fr] lg:items-center">
+          <div>
+            <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-lime-700">{t('landing.eyebrow.deliverable')}</p>
+            <h2 className="mt-3 section-title">{t('landing.preview.title')}</h2>
+            <p className="mt-3 text-slate-600 text-[14.5px] leading-relaxed">{t('landing.preview.sub')}</p>
+            <ul className="mt-5 space-y-2.5">
+              {(['landing.preview.b1', 'landing.preview.b2', 'landing.preview.b3'] as TKey[]).map((key) => (
+                <li key={key} className="flex items-start gap-2.5 text-[13px] text-slate-700">
+                  <span className="mt-0.5 grid h-4 w-4 shrink-0 place-items-center rounded-full bg-[#B6FF3C]">
+                    <Check size={11} className="text-black" />
+                  </span>
+                  {t(key)}
+                </li>
+              ))}
+            </ul>
+            <button onClick={onGetBlueprint} className="mt-6 inline-flex items-center gap-2 px-5 py-3 rounded-full bg-[#B6FF3C] text-black font-bold text-[13px] hover:shadow-[0_10px_30px_rgba(101,163,13,0.35)]">
+              {t('landing.preview.cta')} <ArrowRight size={15} />
             </button>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <div className="glass-panel p-6 rounded-2xl border border-slate-200 space-y-2">
-              <p className="text-xs text-slate-600">{t('landing.preview.split')}</p>
-              <p className="text-lg font-bold text-slate-900">{t('landing.preview.splitValue')}</p>
-              <p className="text-xs text-slate-500">{t('landing.preview.splitSub')}</p>
+
+          {/* app mock */}
+          <div className="glass-card rounded-[22px] border border-slate-200 p-4 shadow-[0_30px_60px_-50px_rgba(15,23,42,0.6)]">
+            <div className="flex items-center justify-between border-b border-slate-200 pb-3">
+              <div className="flex items-center gap-2">
+                <Logo size={18} />
+                <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-slate-500">Body blueprint</span>
+              </div>
+              <span className="text-[10px] font-semibold text-slate-500">{t('landing.preview.badge')}</span>
             </div>
-            <div className="glass-panel p-6 rounded-2xl border border-slate-200 space-y-2">
-              <p className="text-xs text-slate-600">{t('landing.preview.kcal')}</p>
-              <p className="text-lg font-bold text-lime-700">2,840 kcal</p>
-              <p className="text-xs text-slate-500">{t('landing.preview.kcalSub')}</p>
+            <p className="mt-3 text-[13px] font-bold text-slate-900">{t('landing.preview.doc')}</p>
+            <div className="mt-2 flex gap-1.5 text-[10.5px] font-semibold text-slate-500">
+              {t('landing.preview.tabs').split('·').map((tab, i) => (
+                <span
+                  key={tab}
+                  className={`rounded-full px-2.5 py-1 ${i === 0 ? 'bg-slate-900 text-white' : 'bg-slate-100'}`}
+                >
+                  {tab.trim()}
+                </span>
+              ))}
             </div>
-            <div className="glass-panel p-6 rounded-2xl border border-slate-200 space-y-2">
-              <p className="text-xs text-slate-600">{t('landing.preview.recovery')}</p>
-              <p className="text-lg font-bold text-slate-900">{t('landing.preview.recoveryValue')}</p>
-              <p className="text-xs text-slate-500">{t('landing.preview.recoverySub')}</p>
+            <div className="mt-3 grid gap-2 sm:grid-cols-3">
+              {[
+                { label: t('landing.preview.split'), value: pt('Upper / lower × 4'), sub: pt('Strength') },
+                { label: t('landing.preview.kcal'), value: '2 840', sub: 'kcal · P 195 g' },
+                { label: t('landing.preview.recovery'), value: '7 h 30', sub: pt('Deload + re-test') },
+              ].map((tile) => (
+                <div key={tile.label} className="rounded-xl bg-slate-50 p-2.5">
+                  <p className="text-[9px] uppercase tracking-[0.1em] text-slate-500">{tile.label}</p>
+                  <p className="mt-0.5 text-[12px] font-bold text-slate-900">{tile.value}</p>
+                  <p className="text-[9.5px] text-slate-500">{tile.sub}</p>
+                </div>
+              ))}
             </div>
+            <ul className="mt-3 divide-y divide-slate-100 rounded-xl border border-slate-100">
+              {DEMO_EXERCISES.map((name, index) => (
+                <li key={name} className="flex items-center justify-between px-3 py-2 text-[11.5px]">
+                  <span className="font-semibold text-slate-800">{pt(name)}</span>
+                  <span className="text-slate-500">{['4 × 6–8', '3 × 8–10', '4 × 8–10', '3 × 10–12'][index]}</span>
+                  <span className="font-mono text-[10.5px] text-slate-400">RPE {['8', '7.5', '8', '9'][index]}</span>
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
       </section>
 
-      {/* 8. Pricing Section */}
-      <section id="pricing" className="py-28 px-6 max-w-7xl mx-auto border-t border-slate-200">
-        <div className="text-center max-w-3xl mx-auto mb-20 space-y-4">
-          <h2 className="text-3xl sm:text-4xl font-bold tracking-tight">{t('landing.pricing.title')}</h2>
+      {/* stats */}
+      <section aria-label={t('landing.eyebrow.system')} className="border-y border-slate-200 bg-[#FBFCF8] py-10 px-6">
+        <div className="max-w-6xl mx-auto grid grid-cols-2 gap-6 sm:grid-cols-4">
+          {stats.map((stat) => (
+            <div key={stat.label} className="text-center">
+              <p className="font-display text-3xl font-extrabold text-slate-900 sm:text-4xl">{t(stat.value)}</p>
+              <p className="mt-1 text-[10.5px] font-semibold uppercase tracking-[0.12em] text-slate-500">{t(stat.label)}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* pricing */}
+      <section id="pricing" className="py-24 px-6 max-w-7xl mx-auto">
+        <div className="text-center max-w-2xl mx-auto mb-14 space-y-3">
+          <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-lime-700">{t('landing.eyebrow.pricing')}</p>
+          <h2 className="section-title">{t('landing.pricing.title')}</h2>
           <p className="text-slate-600">{t('landing.pricing.sub')}</p>
         </div>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 items-center">
-          {tiers.map((tier, i) => (
-            <div key={i} className={`glass-card p-8 rounded-3xl border ${tier.popular ? 'border-lime-500 shadow-[0_20px_50px_rgba(15,23,42,0.08)] relative' : 'border-slate-200'} space-y-6`}>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-5 items-start">
+          {tiers.map((tier) => (
+            <div
+              key={tier.id}
+              className={`relative flex flex-col rounded-[22px] p-6 ${
+                tier.popular
+                  ? 'border border-lime-500 bg-white shadow-[0_30px_60px_-45px_rgba(101,163,13,0.65)] md:-mt-4'
+                  : 'border border-slate-200 bg-white/70'
+              }`}
+            >
               {tier.popular && (
-                <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 px-4 py-1 rounded-full bg-[#B6FF3C] text-black text-xs font-bold uppercase tracking-wider">
+                <div className="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-[#B6FF3C] px-3.5 py-1 text-[9.5px] font-bold uppercase tracking-[0.12em] text-black">
                   {t('landing.pricing.popular')}
                 </div>
               )}
-              <div>
-                <h3 className="text-xl font-bold text-slate-900">{t(tier.name)}</h3>
-                <p className="text-slate-600 text-xs mt-1">{t(tier.desc)}</p>
+              <h3 className="text-[16px] font-bold text-slate-900">{t(tier.nameKey)}</h3>
+              <p className="mt-1 min-h-[34px] text-[11.5px] leading-snug text-slate-500">{t(tier.descKey)}</p>
+              <div className="mt-3 flex items-baseline gap-1.5">
+                <span className="font-display text-[30px] font-extrabold text-slate-900">{fmt(tier.amount)}</span>
+                <span className="text-[11px] font-semibold text-slate-500">FCFA</span>
+                <span className="text-[10.5px] text-slate-400">{t('landing.pricing.period')}</span>
               </div>
-              <div className="flex items-baseline gap-1.5">
-                <span className="text-5xl font-extrabold text-slate-900">{fmt(tier.amount)}</span>
-                <span className="text-slate-600 text-sm font-semibold">{t('landing.pricing.currency')}</span>
-                <span className="text-slate-500 text-xs">{t('landing.pricing.period')}</span>
-              </div>
+              <ul className="mt-4 flex-1 space-y-2">
+                {tier.featureKeys.map((key) => (
+                  <li key={key} className="flex items-start gap-2 text-[12px] leading-snug text-slate-600">
+                    <Check size={13} className="mt-0.5 shrink-0 text-lime-700" />
+                    {t(key)}
+                  </li>
+                ))}
+              </ul>
               <button
                 onClick={() => buy(tier.id)}
                 disabled={paying === tier.id}
-                className={`w-full py-3.5 rounded-full font-bold text-sm transition-all disabled:opacity-60 ${tier.popular ? 'bg-[#B6FF3C] text-black hover:shadow-[0_8px_24px_rgba(101,163,13,0.35)]' : 'glass-panel border border-slate-200 text-slate-900 hover:bg-slate-100'}`}
+                className={`mt-5 w-full rounded-full py-3 text-[12.5px] font-bold transition-all disabled:opacity-60 ${
+                  tier.popular
+                    ? 'bg-[#B6FF3C] text-black hover:shadow-[0_10px_26px_rgba(101,163,13,0.4)]'
+                    : 'border border-slate-200 bg-white text-slate-900 hover:bg-slate-50'
+                }`}
               >
                 {paying === tier.id
                   ? t('landing.pricing.redirecting')
                   : user
-                    ? t('landing.pricing.pay', { price: `${fmt(tier.amount)} ${t('landing.pricing.currency')}` })
+                    ? t('landing.pricing.pay', { price: `${fmt(tier.amount)} FCFA` })
                     : t('landing.pricing.cta')}
               </button>
             </div>
           ))}
         </div>
-        {payError && (
-          <p className="mt-6 text-center text-sm font-semibold text-red-600" role="alert">
-            {t('landing.pricing.payError')}
-          </p>
-        )}
+        {payError && <p className="mt-4 text-center text-[12px] text-rose-600">{t('landing.pricing.payError')}</p>}
+        <p className="mt-5 text-center text-[11px] text-slate-500">{t('landing.pricing.note')}</p>
       </section>
 
-      {/* 10. Final CTA */}
-      <section className="py-28 px-6 max-w-5xl mx-auto">
-        <div className="glass-panel p-12 sm:p-16 rounded-3xl border border-lime-500/50 text-center space-y-8 relative overflow-hidden shadow-2xl">
-          <div className="absolute inset-0 bg-gradient-to-r from-lime-500/10 to-[#3CF5FF]/15 blur-3xl pointer-events-none" />
-          <h2 className="text-3xl sm:text-5xl font-extrabold tracking-tight">{t('landing.cta.title')}</h2>
-          <p className="text-slate-700 max-w-xl mx-auto text-base">{t('landing.cta.sub')}</p>
-          <button
-            onClick={onGetBlueprint}
-            className="px-10 py-4 rounded-full bg-[#B6FF3C] text-black font-extrabold text-base hover:shadow-[0_10px_30px_rgba(101,163,13,0.4)] transition-all inline-flex items-center gap-3 transform hover:-translate-y-1"
-          >
-            {t('landing.cta.btn')} <ArrowRight size={18} />
-          </button>
+      {/* faq */}
+      <section id="faq" className="py-24 px-6 border-t border-slate-200">
+        <div className="max-w-3xl mx-auto">
+          <div className="text-center space-y-3">
+            <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-lime-700">{t('landing.eyebrow.faq')}</p>
+            <h2 className="section-title">{t('landing.faq.title')}</h2>
+          </div>
+          <div className="mt-8 divide-y divide-slate-200 rounded-[22px] border border-slate-200 bg-white">
+            {faqs.map((item, index) => {
+              const open = openFaq === index;
+              return (
+                <div key={item.q}>
+                  <button
+                    onClick={() => setOpenFaq(open ? null : index)}
+                    aria-expanded={open}
+                    className="flex w-full items-center justify-between gap-3 px-5 py-3.5 text-left"
+                  >
+                    <span className="text-[13px] font-semibold text-slate-900">{t(item.q)}</span>
+                    <span className={`grid h-6 w-6 shrink-0 place-items-center rounded-full border border-slate-200 text-slate-500 transition-transform ${open ? 'rotate-180' : ''}`}>
+                      <ChevronDown size={13} />
+                    </span>
+                  </button>
+                  {open && <p className="px-5 pb-4 text-[12.5px] leading-relaxed text-slate-600">{t(item.a)}</p>}
+                </div>
+              );
+            })}
+          </div>
         </div>
       </section>
 
-      {/* 11. Footer */}
-      <footer className="border-t border-slate-200 py-12 px-6 max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6 text-xs text-slate-500">
-        <div className="flex items-center gap-3">
-          <Logo size={15} />
-          <span>&copy; 2026. {t('landing.footer.rights')}</span>
+      {/* final cta */}
+      <section className="px-6 pb-20 pt-8">
+        <div className="mx-auto max-w-5xl rounded-[28px] px-6 py-14 text-center text-white sm:px-12" style={{ background: "#0E1A16" }}>
+          <h2 className="font-display text-3xl font-extrabold leading-tight sm:text-[2.6rem]">
+            {t('landing.final.title1')}
+            <br />
+            <span className="text-gradient-lime-bright italic">{t('landing.final.title2')}</span>
+          </h2>
+          <p className="mx-auto mt-3 max-w-lg text-[13.5px] text-white/70">{t('landing.final.sub')}</p>
+          <div className="mt-6 flex flex-col items-center justify-center gap-3 sm:flex-row">
+            <button
+              onClick={onGetBlueprint}
+              className="inline-flex items-center gap-2 rounded-full bg-[#B6FF3C] px-6 py-3 text-[13.5px] font-bold text-black hover:shadow-[0_10px_30px_rgba(182,255,60,0.3)]"
+            >
+              {t('landing.hero.cta')} <ArrowRight size={15} />
+            </button>
+            <a href="#features" className="inline-flex items-center gap-2 rounded-full border border-white/20 px-6 py-3 text-[13.5px] font-semibold text-white hover:bg-white/10">
+              {t('landing.final.secondary')}
+            </a>
+          </div>
         </div>
-        <div className="flex items-center gap-6">
-          <LanguageToggle />
-          <a href="#" className="hover:text-slate-700 transition-colors">{t('landing.footer.privacy')}</a>
-          <a href="#" className="hover:text-slate-700 transition-colors">{t('landing.footer.terms')}</a>
-          <a href="#" className="hover:text-slate-700 transition-colors">{t('landing.footer.contact')}</a>
+      </section>
+
+      {/* footer */}
+      <footer className="border-t border-slate-200 px-6 py-10">
+        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 sm:flex-row">
+          <Logo size={20} />
+          <div className="flex flex-wrap items-center justify-center gap-5 text-[11.5px] text-slate-500">
+            {navLinks.map((l) => (
+              <a key={l.href} href={l.href} className="hover:text-slate-900">
+                {t(l.key)}
+              </a>
+            ))}
+            <span className="text-slate-300">·</span>
+            <span>© {new Date().getFullYear()} TrainWise</span>
+          </div>
         </div>
       </footer>
     </div>
