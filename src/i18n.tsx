@@ -8,6 +8,28 @@ import React, { createContext, useContext, useEffect, useMemo, useState } from '
  * no runtime fallback hunting, no half-translated screens.
  */
 export const en = {
+
+  // ── the camp (new landing layer) ─────────────────────────────
+  'camp.kicker': 'Camp TrainWise · week 1',
+  'camp.title': 'Welcome to camp.',
+  'camp.lead':
+    'The hut is open. Pick the starting point that looks like you, and we write the twelve weeks from there — sessions, loads, calories, protein. No generic plan, no guessing.',
+  'camp.cta': "Let's go",
+  'camp.sample': 'See a sample blueprint',
+  'camp.choose': 'Choose your starting point',
+  'camp.prev': 'Previous',
+  'camp.next': 'Next',
+  'camp.h1': 'Never trained',
+  'camp.h1.sub': 'Less than 6 months. Two or three sessions, full body, technique first.',
+  'camp.h2': 'Back after a break',
+  'camp.h2.sub': 'Six months to two years. Three or four sessions, push / pull / legs or upper / lower.',
+  'camp.h3': 'Already training',
+  'camp.h3.sub': 'Two years and more. Four to six sessions, blocks of force then volume.',
+  'camp.note': 'You can change this in the first step of the form.',
+  'camp.sound': 'Sound',
+  'camp.motion': 'Motion',
+  'camp.close': 'Close',
+  'camp.play': 'Your move',
   'nav.features': 'Features',
   'nav.how': 'How it Works',
   'nav.preview': 'Blueprint Preview',
@@ -556,6 +578,28 @@ export type Dict = typeof en;
 export type TKey = keyof Dict;
 
 const fr: Record<TKey, string> = {
+
+  // ── le camp (nouvelle couche d'accueil) ──────────────────────
+  'camp.kicker': 'Camp TrainWise · semaine 1',
+  'camp.title': 'Bienvenue au camp.',
+  'camp.lead':
+    'La cabane est ouverte. Choisis le point de départ qui te ressemble, et on écrit les douze semaines à partir de là — séances, charges, calories, protéines. Pas de plan générique, pas de devinette.',
+  'camp.cta': "C'est parti",
+  'camp.sample': 'Voir un exemple de blueprint',
+  'camp.choose': 'Choisis ton point de départ',
+  'camp.prev': 'Précédent',
+  'camp.next': 'Suivant',
+  'camp.h1': 'Jamais entraîné',
+  'camp.h1.sub': 'Moins de 6 mois. Deux ou trois séances, full body, technique d’abord.',
+  'camp.h2': 'De retour après une pause',
+  'camp.h2.sub': 'Six mois à deux ans. Trois ou quatre séances, push / pull / legs ou haut / bas.',
+  'camp.h3': 'Déjà entraîné',
+  'camp.h3.sub': 'Deux ans et plus. Quatre à six séances, blocs de force puis de volume.',
+  'camp.note': 'Modifiable à la première étape du formulaire.',
+  'camp.sound': 'Son',
+  'camp.motion': 'Mouvement',
+  'camp.close': 'Fermer',
+  'camp.play': 'À toi de jouer',
   'nav.features': 'Fonctionnalités',
   'nav.how': 'Comment ça marche',
   'nav.preview': 'Aperçu',

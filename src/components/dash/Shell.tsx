@@ -205,10 +205,10 @@ export const Shell = ({
             <div className="ml-auto flex items-center gap-2">
               {search && <div className="hidden md:block md:w-[220px]">{search}</div>}
               <LanguageToggle className="hidden sm:inline-flex" />
-              <button aria-label="Notifications" className="grid h-9 w-9 place-items-center rounded-full text-[#8A9299] hover:bg-black/[0.04]">
+              <button aria-label="Notifications" className="grid h-11 w-11 place-items-center rounded-full text-[#8A9299] hover:bg-black/[0.04] sm:h-9 sm:w-9">
                 <Bell size={16} />
               </button>
-              <button aria-label="Réglages" className="hidden h-9 w-9 place-items-center rounded-full text-[#8A9299] hover:bg-black/[0.04] sm:grid">
+              <button aria-label="Réglages" className="hidden h-11 w-11 place-items-center rounded-full text-[#8A9299] hover:bg-black/[0.04] sm:grid sm:h-9 sm:w-9">
                 <Settings size={16} />
               </button>
               <div className="hidden items-center gap-2 border-l border-black/[0.08] pl-3 sm:flex">
@@ -217,7 +217,7 @@ export const Shell = ({
                   {initials}
                 </span>
               </div>
-              <button onClick={onLogout} aria-label={t('nav.logout')} className="grid h-9 w-9 place-items-center rounded-full text-[#8A9299] hover:bg-red-50 hover:text-red-600">
+              <button onClick={onLogout} aria-label={t('nav.logout')} className="grid h-11 w-11 place-items-center rounded-full text-[#8A9299] hover:bg-red-50 hover:text-red-600 sm:h-9 sm:w-9">
                 <LogOut size={16} />
               </button>
             </div>
