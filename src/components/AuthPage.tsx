@@ -11,10 +11,12 @@ export const AuthPage = ({
   mode: initialMode = 'login',
   onSuccess,
   onBack,
+  onForgot,
 }: {
   mode?: Mode;
   onSuccess: (user: User) => void;
   onBack: () => void;
+  onForgot?: () => void;
 }) => {
   const [mode, setMode] = useState<Mode>(initialMode);
   const [email, setEmail] = useState('');
@@ -190,6 +192,18 @@ export const AuthPage = ({
                   </div>
                 )}
               </label>
+
+              {!isSignup && onForgot && (
+                <div className="flex justify-end">
+                  <button
+                    type="button"
+                    onClick={onForgot}
+                    className="text-[11px] font-semibold text-slate-500 transition-colors hover:text-lime-700"
+                  >
+                    {t('auth.forgot.link')}
+                  </button>
+                </div>
+              )}
 
               {error && (
                 <p role="alert" className="text-sm text-red-600 bg-red-50 border border-red-200 rounded-xl px-3.5 py-2.5">

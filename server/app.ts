@@ -26,6 +26,15 @@ import { fileURLToPath } from 'node:url';
 import { db, sql as neon } from '../src/db/index.js';
 import { users, profiles, blueprints, sessions, checkins, subscriptions } from '../src/db/schema.js';
 import { generateBlueprint } from './plan.js';
+import { sendMail, ipHash } from './mail.js';
+import {
+  RESET_TTL_MIN,
+  consumeResetToken,
+  issueResetToken,
+  recentResetRequests,
+  resetLimitReason,
+  storePassword,
+} from './reset.js';
 import { applyWebhook, createCheckout, isPlanId } from './pay.js';
 import { onboardingSchema } from '../src/types/onboarding.js';
 import {
@@ -191,6 +200,111 @@ app.post('/api/auth/logout', async (req, res) => {
 app.get('/api/auth/me', (req, res) => {
   const user = (req as AuthedRequest).user;
   res.json({ ok: true, user: user ? publicUser(user) : null });
+});
+
+app.post('/api/auth/forgot', async (req, res) => {
+  // Always the same answer, whether the address exists or not — otherwise this
+  // screen becomes a customer directory.
+  const generic = { ok: true, message: 'Si un compte existe pour cette adresse, le lien vient de partir.' };
+  const email = String(req.body?.email ?? '').trim().toLowerCase();
+  if (!EMAIL_RE.test(email)) return res.status(400).json({ error: 'Enter a valid email address.' });
+
+  try {
+    const [user] = await db.select().from(users).where(eq(users.email, email)).limit(1);
+    if (!user) return res.status(200).json(generic);
+
+    const ip = ipHash(req);
+    const why = resetLimitReason(await recentResetRequests(user.id, ip));
+    if (why) {
+      console.info(`[reset] demande limitée (${why}) pour user=${user.id}`);
+      return res.status(200).json(generic);
+    }
+
+    const token = await issueResetToken(user.id, ip);
+    const base = (process.env.APP_URL ?? `https://${req.headers.host ?? 'trainwisee.vercel.app'}`).replace(/\/+$/, '');
+    const link = `${base}/reset?token=${encodeURIComponent(token)}`;
+
+    const text = [
+      'Bonjour,',
+      '',
+      'Quelqu\'un a demandé à réinitialiser le mot de passe de votre compte TrainWise.',
+      `Ouvrez ce lien dans les ${RESET_TTL_MIN} minutes :`,
+      link,
+      '',
+      'Le lien ne sert qu\'une fois. Si vous n\'êtes pas à l\'origine de la demande, ignorez cet e-mail :',
+      'votre mot de passe actuel reste valable.',
+      '',
+      '— TrainWise',
+    ].join('\n');
+
+    const html = `<!doctype html><html lang="fr"><body style="margin:0;padding:28px 16px;background:#F7F8F3;font-family:Inter,Arial,sans-serif;color:#0F172A">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;margin:0 auto;background:#ffffff;border:1px solid rgba(15,23,42,.10);border-radius:18px;overflow:hidden">
+    <tr><td style="padding:22px 26px 0">
+      <p style="margin:0;font:600 11px/1 ui-monospace,monospace;letter-spacing:.18em;text-transform:uppercase;color:#65A30D">TrainWise</p>
+      <h1 style="margin:10px 0 0;font:700 23px/1.2 Georgia,serif">Réinitialiser votre mot de passe</h1>
+    </td></tr>
+    <tr><td style="padding:14px 26px 0;font-size:14px;line-height:1.6;color:rgba(15,23,42,.72)">
+      <p style="margin:0 0 12px">Quelqu'un a demandé un nouveau mot de passe pour ce compte. Le lien ne sert qu'une fois et expire dans <strong>${RESET_TTL_MIN} minutes</strong>.</p>
+      <p style="margin:18px 0">
+        <a href="${link}" style="display:inline-block;background:#BEF264;color:#1A2E05;text-decoration:none;font-weight:700;font-size:14px;padding:13px 20px;border-radius:12px">Choisir un nouveau mot de passe</a>
+      </p>
+      <p style="margin:0 0 6px;font-size:12px;color:rgba(15,23,42,.5)">Si le bouton ne s'ouvre pas, copiez ce lien :</p>
+      <p style="margin:0;font-size:12px;word-break:break-all;color:#4D7C0F">${link}</p>
+      <p style="margin:18px 0 0;font-size:12.5px;color:rgba(15,23,42,.55)">Vous n'avez rien demandé ? Ignorez cet e-mail : votre mot de passe actuel reste valable.</p>
+    </td></tr>
+    <tr><td style="padding:20px 26px 24px;font-size:11px;color:rgba(15,23,42,.4)">TrainWise · aucune donnée de votre profil n'est incluse dans ce message.</td></tr>
+  </table>
+</body></html>`;
+
+    try {
+      await sendMail({ to: email, subject: 'Réinitialiser votre mot de passe TrainWise', text, html });
+    } catch (err) {
+      console.error(`[reset] envoi impossible pour user=${user.id} :`, String(err).slice(0, 200));
+    }
+    return res.status(200).json(generic);
+  } catch (err) {
+    console.error('[forgot]', err);
+    return res.status(503).json({ error: 'Could not send the link — is Neon reachable?' });
+  }
+});
+
+app.post('/api/auth/reset', async (req, res) => {
+  const token = String(req.body?.token ?? '').trim();
+  const password = req.body?.password;
+  if (!token) return res.status(400).json({ error: 'Lien incomplet. Rouvrez le lien reçu par e-mail.' });
+  const pwProblem = passwordProblem(password);
+  if (pwProblem) return res.status(400).json({ error: pwProblem });
+
+  try {
+    const userId = await consumeResetToken(token);
+    if (!userId) return res.status(400).json({ error: 'Ce lien a expiré ou a déjà servi. Demandez-en un nouveau.' });
+
+    await storePassword(userId, await hashPassword(password));
+    const [user] = await db.select().from(users).where(eq(users.id, userId)).limit(1);
+    if (!user) return res.status(400).json({ error: 'Account not found.' });
+
+    // storePassword already killed every session; open a fresh one so the user
+    // lands signed in instead of being bounced to the login screen.
+    const sessionToken = await createSession(user.id, req.headers['user-agent']);
+    setSessionCookie(res, sessionToken);
+
+    try {
+      await sendMail({
+        to: user.email,
+        subject: 'Votre mot de passe TrainWise vient d\'être modifié',
+        text:
+          'Votre mot de passe TrainWise vient d\'être modifié. Toutes les autres sessions ont été fermées.\n\n' +
+          'Si ce n\'est pas vous, répondez à cet e-mail immédiatement.',
+      });
+    } catch {
+      /* l'alerte ne doit jamais bloquer la réinitialisation */
+    }
+
+    res.json({ ok: true, user: publicUser(user) });
+  } catch (err) {
+    console.error('[reset]', err);
+    res.status(503).json({ error: 'Could not reset the password — is Neon reachable?' });
+  }
 });
 
 /* ---------------- blueprint routes ---------------- */

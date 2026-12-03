@@ -87,3 +87,19 @@ export const subscriptions = pgTable('subscriptions', {
   currentPeriodEnd: timestamp('current_period_end'),
   createdAt: timestamp('created_at').defaultNow().notNull(),
 });
+
+/**
+ * Single-use password reset tokens. Only the SHA-256 of the token is stored, so
+ * a database leak does not hand out working links.
+ */
+export const passwordResets = pgTable('password_resets', {
+  id: text('id').primaryKey(),
+  userId: integer('user_id')
+    .notNull()
+    .references(() => users.id, { onDelete: 'cascade' }),
+  tokenHash: text('token_hash').unique().notNull(),
+  ipHash: text('ip_hash'),
+  expiresAt: timestamp('expires_at').notNull(),
+  usedAt: timestamp('used_at'),
+  createdAt: timestamp('created_at').defaultNow().notNull(),
+}, (t) => [index('password_resets_user_idx').on(t.userId, t.createdAt)]);

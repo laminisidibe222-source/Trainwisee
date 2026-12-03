@@ -60,6 +60,18 @@ export const login = (email: string, password: string) =>
     body: JSON.stringify({ email, password }),
   });
 
+export const forgotPassword = (email: string) =>
+  request<{ ok: true; message: string }>('/auth/forgot', {
+    method: 'POST',
+    body: JSON.stringify({ email }),
+  });
+
+export const resetPassword = (token: string, password: string) =>
+  request<{ ok: true; user: User }>('/auth/reset', {
+    method: 'POST',
+    body: JSON.stringify({ token, password }),
+  });
+
 export const logout = () => request<{ ok: true }>('/auth/logout', { method: 'POST' });
 
 export const getMe = () => request<{ ok: true; user: User | null }>('/auth/me');

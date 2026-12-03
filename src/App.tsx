@@ -3,6 +3,8 @@ import { LandingPage } from './sections/LandingPage';
 import { OnboardingWizard } from './components/OnboardingWizard';
 import { BlueprintResult } from './components/BlueprintResult';
 import { AuthPage } from './components/AuthPage';
+import { ForgotPage } from './components/ForgotPage';
+import { ResetPage } from './components/ResetPage';
 import { PlansPage } from './components/PlansPage';
 import { Dashboard } from './components/Dashboard';
 import { Shell } from './components/dash/Shell';
@@ -28,6 +30,8 @@ import { useI18n } from './i18n';
 type Route =
   | { name: 'landing' }
   | { name: 'auth'; mode: 'login' | 'signup'; next: string | null }
+  | { name: 'forgot' }
+  | { name: 'reset'; token: string | null }
   | { name: 'dashboard' }
   | { name: 'plans' }
   | { name: 'plan'; id: number }
@@ -44,6 +48,8 @@ function routeFromUrl(raw: string): Route {
   if (path === '/') return { name: 'landing' };
   if (path === '/login') return { name: 'auth', mode: 'login', next };
   if (path === '/signup') return { name: 'auth', mode: 'signup', next };
+  if (path === '/forgot') return { name: 'forgot' };
+  if (path === '/reset') return { name: 'reset', token: url.searchParams.get('token') };
   if (path === '/app') return { name: 'dashboard' };
   if (path === '/app/plans') return { name: 'plans' };
   if (path === '/app/new') return { name: 'wizard' };
@@ -237,11 +243,28 @@ function App() {
       {route.name === 'auth' && (
         <AuthPage
           mode={route.mode}
+          onForgot={() => navigate('/forgot')}
           onBack={() => navigate('/')}
           onSuccess={(u) => {
             setUser(u);
             toast.success(t('auth.signedIn', { name: u.name || u.email }), toastStyle);
             navigate(route.next && route.next.startsWith('/') ? route.next : '/app', { replace: true });
+          }}
+        />
+      )}
+
+      {route.name === 'forgot' && (
+        <ForgotPage onBack={() => navigate('/login')} onDone={() => navigate('/login')} />
+      )}
+
+      {route.name === 'reset' && (
+        <ResetPage
+          token={route.token}
+          onBack={() => navigate('/login')}
+          onSuccess={(u) => {
+            setUser(u);
+            toast.success(t('auth.signedIn', { name: u.name || u.email }), toastStyle);
+            navigate('/app', { replace: true });
           }}
         />
       )}
