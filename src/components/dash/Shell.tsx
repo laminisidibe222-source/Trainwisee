@@ -90,7 +90,7 @@ export const Shell = ({
   };
 
   return (
-    <div className="min-h-screen" style={{ background: C.canvas }}>
+    <div className="min-h-screen" style={{ background: 'linear-gradient(135deg,#E9F5EC 0%,#EEF1F7 52%,#F7EFF3 100%)' }}>
       {/* mobile bar */}
       <header className="sticky top-0 z-30 flex items-center gap-2 border-b border-black/5 bg-white px-3 py-2.5 lg:hidden">
         <button

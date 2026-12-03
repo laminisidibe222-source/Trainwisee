@@ -17,6 +17,7 @@ import {
 import { getDashboard, startCheckout, type DashboardData, type SavedBlueprint, type User } from '../lib/api';
 import { planText, useI18n, type TKey } from '../i18n';
 import { Shell } from './dash/Shell';
+import { NextBand } from './dash/NextBand';
 import { ShareDonut } from './dash/ShareDonut';
 import { dayVolumes } from './dash/planView';
 import { C } from './dash/theme';
@@ -228,94 +229,17 @@ export const Dashboard = ({
 
         {data && plan && (
           <div className="mt-4 space-y-3">
-            {/* row 1 */}
-            <div className="grid gap-3 lg:grid-cols-[1.45fr_1fr]">
-              <Card>
-                <div className="flex items-start justify-between gap-3">
-                  <div className="min-w-0">
-                    <Label>{t('dash.account')}</Label>
-                    <h2 className="mt-1 truncate font-display text-[18px] font-extrabold" style={{ color: C.ink }}>
-                      {pt(plan.trainingPlan.split)}
-                    </h2>
-                    <p className="mt-0.5 text-[11.5px] text-[#8A9299]">
-                      {pt(plan.trainingPlan.progression)}
-                    </p>
-                  </div>
-                  <div className="text-right">
-                    <Label>{t('dash.kcal')}</Label>
-                    <p className="font-display text-[26px] font-extrabold leading-none tabular-nums" style={{ color: C.ink }}>
-                      {plan.nutritionPlan.kcal.toLocaleString(locale)}
-                      <span className="ml-1 text-[11px] font-semibold text-[#8A9299]">kcal</span>
-                    </p>
-                  </div>
-                </div>
-
-                <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11.5px] text-[#6B7A74]">
-                  <span className="inline-flex items-center gap-1.5">
-                    <CalendarDays size={12} /> {t('dash.weekOf', { n: weeksIn })}
-                  </span>
-                  <span className="inline-flex items-center gap-1.5">
-                    <Dumbbell size={12} /> {sessionsPerWeek} {t('dash.perWeek')}
-                  </span>
-                  <span className="inline-flex items-center gap-1.5">
-                    <Target size={12} /> {goalLabel}
-                  </span>
-                </div>
-
-                <div className="mt-4 flex flex-wrap gap-2">
-                  <button
-                    onClick={openLatest}
-                    className="inline-flex items-center gap-1.5 rounded-lg px-4 py-2.5 text-[12px] font-bold text-white"
-                    style={{ background: C.green }}
-                  >
-                    {t('dash.openFull')} <ArrowRight size={13} />
-                  </button>
-                  <button
-                    onClick={onNew}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-black/[0.08] px-4 py-2.5 text-[12px] font-semibold text-[#20302B] hover:bg-black/[0.03]"
-                  >
-                    {t('dash.newProgram')}
-                  </button>
-                </div>
-              </Card>
-
-              {/* dark goal card */}
-              <Card dark>
-                <div className="flex items-start justify-between">
-                  <div>
-                    <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-white/55">{t('dash.goalCard')}</p>
-                    <h2 className="mt-1 font-display text-[17px] font-extrabold">{goalLabel}</h2>
-                  </div>
-                  <span className="grid h-8 w-8 place-items-center rounded-lg bg-white/15">
-                    <Target size={16} className="text-[#B6FF3C]" />
-                  </span>
-                </div>
-
-                <p className="mt-2 text-[11.5px] leading-relaxed text-white/70">
-                  {nextBlock ? `${pt(nextBlock.weeks)} — ${pt(nextBlock.milestone)}` : t('dash.roadmapSub')}
-                </p>
-
-                <div className="mt-3 flex items-center gap-3">
-                  <div className="flex-1">
-                    <div className="h-1.5 overflow-hidden rounded-full bg-white/15">
-                      <div className="h-full rounded-full bg-[#B6FF3C]" style={{ width: `${Math.round((weeksIn / 12) * 100)}%` }} />
-                    </div>
-                    <p className="mt-1 text-[10px] text-white/50">{t('dash.of12')}</p>
-                  </div>
-                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-white text-[10.5px] font-extrabold" style={{ color: C.green }}>
-                    {weeksIn}/12
-                  </span>
-                </div>
-
-                <button
-                  onClick={openLatest}
-                  className="mt-3 inline-flex items-center gap-1.5 rounded-lg bg-white px-3.5 py-2 text-[11.5px] font-bold"
-                  style={{ color: C.greenDark }}
-                >
-                  {t('dash.roadmapCta')} <ChevronRight size={13} />
-                </button>
-              </Card>
-            </div>
+            <NextBand
+              plan={plan}
+              weeksIn={weeksIn}
+              nextBlock={nextBlock}
+              pt={pt}
+              t={t}
+              locale={locale}
+              goalLabel={goalLabel}
+              onOpen={openLatest}
+              onNew={onNew}
+            />
 
             {/* row 2 — four metrics */}
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
