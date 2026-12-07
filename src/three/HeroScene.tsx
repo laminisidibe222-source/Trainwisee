@@ -1,312 +1,263 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 
-const PALETTE = {
-  pine: '#2f4a44',
-  pineDark: '#253a36',
-  moss: '#6d8b52',
-  mossLight: '#87a463',
-  sand: '#d9c6a5',
-  wood: '#8a6647',
-  woodDark: '#6a4c34',
-  cream: '#f7efe2',
-  slate: '#8fa3ae',
-  oxide: '#ce3012',
+/**
+ * Hero sculpture « le programme en volume ».
+ *
+ * Douze semaines debout sur un socle sombre : la hauteur de chaque lame est le
+ * volume de travail de la semaine, la lame lime est la semaine en cours, et un
+ * filet de laiton relie les sommets — la progression se lit d'un coup d'œil.
+ * Aucun élément décoratif : pas de nuages, pas d'île, pas de personnage.
+ *
+ * Le mouvement reste timide : une dérive lente de quelques degrés et un
+ * parallaxe au pointeur. Sous prefers-reduced-motion, une seule image est
+ * rendue.
+ */
+
+const C = {
+  slab: '#22322c',
+  slabShade: '#2c3f37',
+  slabFuture: '#33473d',
   lime: '#b6ff3c',
-  steel: '#a9b0b4',
-  rubber: '#22262a',
+  plinth: '#ece3d2',
+  plinthEdge: '#cfc2aa',
+  brass: '#b08a4e',
+  ink: '#2b3a34',
 };
 
-const flat = (color: string, extra: Record<string, unknown> = {}) => (
-  <meshStandardMaterial color={color} flatShading roughness={0.86} metalness={0.02} {...extra} />
-);
+/** Progression plausible : montée régulière, deux semaines d'allègement. */
+const WEEKS = [0.92, 1.04, 1.16, 0.84, 1.28, 1.38, 1.5, 1.18, 1.58, 1.68, 1.74, 1.52];
+const CURRENT = 4;
 
-function Conifer({ position, scale = 1, tone = PALETTE.pine }: { position: [number, number, number]; scale?: number; tone?: string }) {
-  return (
-    <group position={position} scale={scale}>
-      <mesh position={[0, 0.2, 0]} castShadow receiveShadow>
-        <cylinderGeometry args={[0.06, 0.08, 0.4, 6]} />
-        {flat(PALETTE.woodDark)}
-      </mesh>
-      {[0.55, 0.95, 1.3].map((y, i) => (
-        <mesh key={i} position={[0, y, 0]} castShadow>
-          <coneGeometry args={[0.62 - i * 0.15, 0.78 - i * 0.1, 7]} />
-          {flat(i === 1 ? PALETTE.pineDark : tone)}
-        </mesh>
-      ))}
-    </group>
-  );
+/** Lame à angles adoucis : rectangle arrondi extrudé sur la hauteur. */
+function roundedSlabGeometry(width: number, depth: number, height: number, radius = 0.055) {
+  const shape = new THREE.Shape();
+  const w = width / 2;
+  const d = depth / 2;
+  const r = Math.min(radius, w, d);
+  shape.moveTo(-w + r, -d);
+  shape.lineTo(w - r, -d);
+  shape.quadraticCurveTo(w, -d, w, -d + r);
+  shape.lineTo(w, d - r);
+  shape.quadraticCurveTo(w, d, w - r, d);
+  shape.lineTo(-w + r, d);
+  shape.quadraticCurveTo(-w, d, -w, d - r);
+  shape.lineTo(-w, -d + r);
+  shape.quadraticCurveTo(-w, -d, -w + r, -d);
+
+  const geometry = new THREE.ExtrudeGeometry(shape, {
+    depth: height,
+    bevelEnabled: true,
+    bevelThickness: 0.012,
+    bevelSize: 0.012,
+    bevelSegments: 2,
+    curveSegments: 3,
+  });
+  geometry.rotateX(-Math.PI / 2);
+  geometry.translate(0, height, 0);
+  geometry.computeVertexNormals();
+  return geometry;
 }
 
-function RoundTree({ position, scale = 1 }: { position: [number, number, number]; scale?: number }) {
+/** Socle : bloc sombre aux arêtes franches, chanfrein léger. */
+function Plinth() {
+  const geometry = useMemo(() => roundedSlabGeometry(5.95, 2.75, 0.22, 0.07), []);
   return (
-    <group position={position} scale={scale}>
-      <mesh position={[0, 0.35, 0]} castShadow>
-        <cylinderGeometry args={[0.07, 0.1, 0.7, 6]} />
-        {flat(PALETTE.wood)}
+    <group position={[0, -0.26, 0]}>
+      <mesh geometry={geometry} castShadow receiveShadow>
+        <meshPhysicalMaterial
+          color={C.plinth}
+          roughness={0.42}
+          metalness={0.18}
+          clearcoat={0.35}
+          clearcoatRoughness={0.5}
+        />
       </mesh>
-      <mesh position={[0, 0.85, 0]} castShadow>
-        <icosahedronGeometry args={[0.45, 0]} />
-        {flat(PALETTE.moss)}
-      </mesh>
-      <mesh position={[0.18, 1.05, 0.1]} castShadow>
-        <icosahedronGeometry args={[0.28, 0]} />
-        {flat(PALETTE.mossLight)}
-      </mesh>
-    </group>
-  );
-}
-
-function Cloud({ position, scale = 1 }: { position: [number, number, number]; scale?: number }) {
-  return (
-    <group position={position} scale={scale}>
-      {[
-        [0, 0, 0, 0.42],
-        [0.38, -0.06, 0.05, 0.3],
-        [-0.36, -0.04, -0.04, 0.32],
-        [0.1, 0.16, -0.06, 0.28],
-      ].map(([x, y, z, r], i) => (
-        <mesh key={i} position={[x, y, z]}>
-          <icosahedronGeometry args={[r, 0]} />
-          <meshStandardMaterial color={PALETTE.cream} flatShading roughness={1} />
-        </mesh>
-      ))}
-    </group>
-  );
-}
-
-function Hut() {
-  return (
-    <group position={[0, 0, -0.4]}>
-      {/* stilts */}
-      {[
-        [-0.85, -0.55],
-        [0.85, -0.55],
-        [-0.85, 0.55],
-        [0.85, 0.55],
-      ].map(([x, z], i) => (
-        <mesh key={i} position={[x, 0.16, z]} castShadow>
-          <cylinderGeometry args={[0.055, 0.06, 0.32, 6]} />
-          {flat(PALETTE.woodDark)}
-        </mesh>
-      ))}
-      {/* deck */}
-      <mesh position={[0, 0.34, 0]} castShadow receiveShadow>
-        <boxGeometry args={[2.1, 0.09, 1.5]} />
-        {flat(PALETTE.wood)}
-      </mesh>
-      {/* body */}
-      <mesh position={[0, 0.86, 0]} castShadow receiveShadow>
-        <boxGeometry args={[1.8, 0.98, 1.26]} />
-        {flat('#c9b18d')}
-      </mesh>
-      {/* roof, two slabs */}
-      <mesh position={[0, 1.53, -0.36]} rotation={[0.5, 0, 0]} castShadow>
-        <boxGeometry args={[2.16, 0.07, 0.95]} />
-        {flat(PALETTE.oxide)}
-      </mesh>
-      <mesh position={[0, 1.53, 0.36]} rotation={[-0.5, 0, 0]} castShadow>
-        <boxGeometry args={[2.16, 0.07, 0.95]} />
-        {flat(PALETTE.oxide)}
-      </mesh>
-      {/* door */}
-      <mesh position={[-0.32, 0.78, 0.635]}>
-        <boxGeometry args={[0.36, 0.62, 0.04]} />
-        {flat(PALETTE.woodDark)}
-      </mesh>
-      {/* window, warm inside */}
-      <mesh position={[0.45, 0.95, 0.635]}>
-        <boxGeometry args={[0.4, 0.32, 0.04]} />
-        {flat('#3a4a4c')}
-      </mesh>
-      <mesh position={[0.45, 0.95, 0.66]}>
-        <planeGeometry args={[0.32, 0.24]} />
-        <meshBasicMaterial color="#ffdf9e" toneMapped={false} />
-      </mesh>
-      {/* ramp */}
-      <mesh position={[-1.18, 0.19, 0.35]} rotation={[0, 0, 0.36]} castShadow>
-        <boxGeometry args={[0.8, 0.06, 0.42]} />
-        {flat(PALETTE.wood)}
-      </mesh>
-      {/* chimney */}
-      <mesh position={[0.6, 1.55, -0.1]} castShadow>
-        <boxGeometry args={[0.18, 0.5, 0.18]} />
-        {flat('#8d7a68')}
-      </mesh>
-      <pointLight position={[0, 1.05, 0.5]} intensity={3.2} distance={3.4} color="#ffd79a" decay={2} />
-    </group>
-  );
-}
-
-function Barbell() {
-  return (
-    <group position={[-1.35, 0.2, 1.35]} rotation={[0, 0.5, Math.PI / 2]}>
-      <mesh castShadow>
-        <cylinderGeometry args={[0.022, 0.022, 1.7, 10]} />
-        {flat(PALETTE.steel, { metalness: 0.55, roughness: 0.35 })}
-      </mesh>
-      {[-0.62, 0.62].map((x) => (
-        <group key={x} position={[0, x, 0]}>
-          <mesh castShadow>
-            <cylinderGeometry args={[0.2, 0.2, 0.05, 14]} />
-            {flat(PALETTE.rubber, { roughness: 0.7 })}
-          </mesh>
-          <mesh position={[0, 0.05, 0]} castShadow>
-            <cylinderGeometry args={[0.12, 0.12, 0.03, 14]} />
-            {flat(PALETTE.steel, { metalness: 0.5, roughness: 0.4 })}
-          </mesh>
-        </group>
-      ))}
-    </group>
-  );
-}
-
-function Kettlebell() {
-  return (
-    <group position={[1.55, 0.13, 1.5]} rotation={[0, -0.4, 0]} scale={1.25}>
-      <mesh castShadow>
-        <icosahedronGeometry args={[0.16, 1]} />
-        {flat(PALETTE.rubber, { metalness: 0.2, roughness: 0.6 })}
-      </mesh>
-      <mesh position={[0, 0.18, 0]} rotation={[Math.PI / 2, 0, 0]} castShadow>
-        <torusGeometry args={[0.075, 0.02, 8, 16, Math.PI]} />
-        {flat('#3c4044', { metalness: 0.4, roughness: 0.5 })}
+      {/* filet clair sur le pourtour haut : donne l'épaisseur du bloc */}
+      <mesh position={[0, 0.002, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+        <planeGeometry args={[5.9, 2.7]} />
+        <meshBasicMaterial color={C.plinthEdge} transparent opacity={0.55} />
       </mesh>
     </group>
   );
 }
 
-function Bench() {
-  return (
-    <group position={[2.1, 0, 0.5]} rotation={[0, -0.7, 0]}>
-      <mesh position={[0, 0.36, 0]} castShadow receiveShadow>
-        <boxGeometry args={[0.34, 0.07, 1.1]} />
-        {flat(PALETTE.woodDark)}
-      </mesh>
-      {[
-        [-0.12, -0.4],
-        [0.12, -0.4],
-        [-0.12, 0.4],
-        [0.12, 0.4],
-      ].map(([x, z], i) => (
-        <mesh key={i} position={[x, 0.17, z]} castShadow>
-          <boxGeometry args={[0.05, 0.34, 0.05]} />
-          {flat(PALETTE.wood)}
-        </mesh>
-      ))}
-    </group>
-  );
-}
-
-function Island() {
-  const geometry = React.useMemo(() => {
-    const g = new THREE.CylinderGeometry(3.5, 3.1, 0.34, 9, 1);
-    const pos = g.attributes.position;
-    for (let i = 0; i < pos.count; i++) {
-      const y = pos.getY(i);
-      if (y > 0) {
-        pos.setY(i, y + (Math.random() - 0.5) * 0.045);
-        if (!pos.getX(i) && !pos.getZ(i)) pos.setX(i, (Math.random() - 0.5) * 0.04);
-      }
+/** Graduations discrètes sous les lames, comme un axe de graphique. */
+function Grid() {
+  const lines = useMemo(() => {
+    const points: number[] = [];
+    const count = 12;
+    const span = 5.2;
+    for (let i = 0; i < count; i += 1) {
+      const x = -span / 2 + (span / (count - 1)) * i;
+      points.push(x, 0.004, -1.12, x, 0.004, 1.12);
     }
-    g.computeVertexNormals();
-    return g;
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute('position', new THREE.Float32BufferAttribute(points, 3));
+    return geometry;
   }, []);
 
   return (
-    <group position={[0, -0.2, 0]}>
-      <mesh geometry={geometry} receiveShadow castShadow>
-        {flat(PALETTE.moss)}
+    <lineSegments geometry={lines} position={[0, 0, 0]}>
+      <lineBasicMaterial color="#5d6c65" transparent opacity={0.16} />
+    </lineSegments>
+  );
+}
+
+const Bars = React.memo(function Bars() {
+  const slab = useMemo(() => roundedSlabGeometry(0.3, 0.62, 1, 0.045), []);
+  const span = 5.2;
+  return (
+    <group>
+      {WEEKS.map((h, i) => {
+        const x = -span / 2 + (span / (WEEKS.length - 1)) * i;
+        const active = i === CURRENT;
+        return (
+          <mesh
+            key={i}
+            geometry={slab}
+            scale={[1, h, 1]}
+            position={[x, 0, 0]}
+            castShadow
+            receiveShadow
+          >
+            <meshPhysicalMaterial
+              color={active ? C.lime : i > CURRENT ? C.slabFuture : C.slab}
+              roughness={active ? 0.46 : 0.55}
+              metalness={0.03}
+              clearcoat={0.18}
+              clearcoatRoughness={0.6}
+            />
+          </mesh>
+        );
+      })}
+    </group>
+  );
+});
+
+/** Filet de laiton qui court sur les sommets : la courbe de progression. */
+function TrendLine() {
+  const geometry = useMemo(() => {
+    const span = 5.2;
+    const points = WEEKS.map((h, i) => {
+      const x = -span / 2 + (span / (WEEKS.length - 1)) * i;
+      return new THREE.Vector3(x, h + 0.035, 0);
+    });
+    const curve = new THREE.CatmullRomCurve3(points, false, 'centripetal', 0.4);
+    return new THREE.TubeGeometry(curve, 90, 0.012, 6, false);
+  }, []);
+
+  return (
+    <mesh geometry={geometry} position={[0, 0, 0.34]}>
+      <meshStandardMaterial color={C.brass} roughness={0.3} metalness={0.9} emissive={'#4a3418'} emissiveIntensity={0.35} />
+    </mesh>
+  );
+}
+
+/** Le point de la semaine en cours : un jeton posé au-dessus de la lame lime. */
+function Marker() {
+  const span = 5.2;
+  const x = -span / 2 + (span / (WEEKS.length - 1)) * CURRENT;
+  const top = WEEKS[CURRENT];
+  return (
+    <group position={[x, top + 0.035, 0]}>
+      <mesh position={[0, 0.34, 0]}>
+        <sphereGeometry args={[0.036, 20, 20]} />
+        <meshStandardMaterial color={C.lime} emissive={C.lime} emissiveIntensity={0.55} roughness={0.35} />
       </mesh>
-      {/* earth underside */}
-      <mesh position={[0, -0.28, 0]}>
-        <cylinderGeometry args={[3.08, 2.4, 0.34, 9]} />
-        {flat('#7b6550')}
-      </mesh>
-      {/* path */}
-      <mesh position={[-0.2, 0.19, 1.1]} rotation={[-Math.PI / 2, 0, 0.2]}>
-        <planeGeometry args={[0.9, 2.4]} />
-        {flat(PALETTE.sand, { roughness: 1 })}
+      <mesh position={[0, 0.17, 0]}>
+        <cylinderGeometry args={[0.004, 0.004, 0.3, 6]} />
+        <meshStandardMaterial color={C.brass} roughness={0.4} metalness={0.8} />
       </mesh>
     </group>
   );
 }
 
-/** Drifting paper clouds are what make the low-poly scene feel hand-made. */
-const Clouds = () => {
-  const g = useRef<THREE.Group>(null!);
-  useFrame((state, delta) => {
-    if (!g.current) return;
-    g.current.children.forEach((c, i) => {
-      c.position.x += delta * (0.06 + i * 0.012);
-      if (c.position.x > 6) c.position.x = -6;
-    });
-  });
-  return (
-    <group ref={g}>
-      <Cloud position={[-4.2, 2.9, -3.4]} scale={1.1} />
-      <Cloud position={[0.6, 3.5, -4.6]} scale={0.8} />
-      <Cloud position={[3.8, 2.6, -2.8]} scale={1.35} />
-      <Cloud position={[5.2, 3.4, -5.2]} scale={0.7} />
-    </group>
-  );
-};
+/** Ombre douce au sol, sans dépendre de la carte d'ombre. */
+function ContactShadow() {
+  const texture = useMemo(() => {
+    const size = 256;
+    const canvas = document.createElement('canvas');
+    canvas.width = size;
+    canvas.height = size;
+    const ctx = canvas.getContext('2d');
+    if (ctx) {
+      const gradient = ctx.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
+      gradient.addColorStop(0, 'rgba(28, 40, 34, 0.5)');
+      gradient.addColorStop(0.55, 'rgba(28, 40, 34, 0.18)');
+      gradient.addColorStop(1, 'rgba(28, 40, 34, 0)');
+      ctx.fillStyle = gradient;
+      ctx.fillRect(0, 0, size, size);
+    }
+    const tex = new THREE.CanvasTexture(canvas);
+    tex.needsUpdate = true;
+    return tex;
+  }, []);
 
-const Orbit = ({ paused }: { paused: boolean }) => {
-  const group = useRef<THREE.Group>(null!);
-  const drag = useRef({ active: false, x: 0, momentum: 0 });
-  const { gl } = useThree();
+  return (
+    <mesh position={[0, -0.27, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+      <planeGeometry args={[8.4, 5.4]} />
+      <meshBasicMaterial map={texture} transparent depthWrite={false} opacity={0.9} />
+    </mesh>
+  );
+}
+
+/**
+ * Dérive lente + parallaxe au pointeur. Pas de rebond, pas de rotation à la
+ * souris libre : la sculpture reste posée.
+ */
+const Rig = ({ paused }: { paused: boolean }) => {
+  const group = useRef<THREE.Group>(null);
+  const target = useRef({ x: 0, y: 0 });
+  const { gl, size, camera } = useThree();
+
+  useEffect(() => {
+    camera.lookAt(0.2, 0.98, 0);
+    camera.updateProjectionMatrix();
+  }, [camera]);
 
   useEffect(() => {
     const el = gl.domElement;
-    const down = (e: PointerEvent) => {
-      drag.current.active = true;
-      drag.current.x = e.clientX;
+    const move = (event: PointerEvent) => {
+      const rect = el.getBoundingClientRect();
+      const nx = (event.clientX - rect.left) / rect.width - 0.5;
+      const ny = (event.clientY - rect.top) / rect.height - 0.5;
+      target.current.y = nx * 0.16;
+      target.current.x = ny * 0.06;
     };
-    const move = (e: PointerEvent) => {
-      if (!drag.current.active) return;
-      const dx = e.clientX - drag.current.x;
-      drag.current.x = e.clientX;
-      group.current.rotation.y += dx * 0.008;
-      drag.current.momentum = dx * 0.25;
+    const leave = () => {
+      target.current.x = 0;
+      target.current.y = 0;
     };
-    const up = () => {
-      drag.current.active = false;
-    };
-    el.addEventListener('pointerdown', down);
-    window.addEventListener('pointermove', move);
-    window.addEventListener('pointerup', up);
+    el.addEventListener('pointermove', move);
+    el.addEventListener('pointerleave', leave);
     return () => {
-      el.removeEventListener('pointerdown', down);
-      window.removeEventListener('pointermove', move);
-      window.removeEventListener('pointerup', up);
+      el.removeEventListener('pointermove', move);
+      el.removeEventListener('pointerleave', leave);
     };
   }, [gl]);
 
   useFrame((state, delta) => {
-    if (paused) return;
-    if (!drag.current.active) {
-      group.current.rotation.y += delta * 0.16 + drag.current.momentum * delta;
-      drag.current.momentum *= 0.92;
-    }
-    group.current.position.y = Math.sin(state.clock.elapsedTime * 0.7) * 0.05;
+    if (!group.current || paused) return;
+    const damp = 1 - Math.pow(0.0025, delta);
+    const drift = Math.sin(state.clock.elapsedTime * 0.16) * 0.045;
+    group.current.rotation.y += (target.current.y + drift - group.current.rotation.y) * damp;
+    group.current.rotation.x += (target.current.x - group.current.rotation.x) * damp;
   });
 
+  const compact = size.width < 640;
+  const scale = compact ? 0.52 : 0.94;
+  const offset = compact ? 0 : 1.85;
+
   return (
-    <group ref={group}>
-      <Island />
-      <Hut />
-      <Conifer position={[-2.5, 0.15, -1.6]} scale={1.15} />
-      <Conifer position={[-1.7, 0.15, -2.35]} scale={0.85} tone="#36544c" />
-      <Conifer position={[2.6, 0.15, -1.9]} scale={1.28} />
-      <Conifer position={[1.85, 0.15, 2.2]} scale={0.78} tone="#3a5a50" />
-      <RoundTree position={[-2.9, 0.15, 1.4]} scale={0.95} />
-      <RoundTree position={[3.0, 0.15, 0.9]} scale={0.72} />
-      <Barbell />
-      <Kettlebell />
-      <Bench />
-      <Clouds />
+    <group ref={group} position={[offset, compact ? -0.12 : 0, 0]} scale={scale}>
+      <Bars />
+      <TrendLine />
+      <Marker />
+      <Grid />
+      <Plinth />
+      <ContactShadow />
     </group>
   );
 };
@@ -338,13 +289,15 @@ export const HeroScene = ({ paused = false }: { paused?: boolean }) => {
     <Canvas
       key={attempt}
       className="tw2-canvas"
-      dpr={[1, 1.7]}
+      dpr={[1, 1.8]}
       shadows
-      camera={{ position: [0, 2.35, 7.4], fov: 42 }}
+      camera={{ position: [0.9, 3.35, 8.3], fov: 32 }}
       gl={{ alpha: true, antialias: true, powerPreference: 'high-performance' }}
       fallback={<Fallback onRetry={() => undefined} />}
       onCreated={({ gl }) => {
         gl.shadowMap.type = THREE.PCFSoftShadowMap;
+        gl.toneMapping = THREE.ACESFilmicToneMapping;
+        gl.toneMappingExposure = 1.02;
         gl.domElement.addEventListener(
           'webglcontextlost',
           (event) => {
@@ -355,22 +308,27 @@ export const HeroScene = ({ paused = false }: { paused?: boolean }) => {
         );
       }}
     >
-      {/* sky is a CSS gradient behind a transparent canvas */}
-      <ambientLight intensity={1.05} />
-      <hemisphereLight args={['#eaf1f4', '#8c7a5f', 0.7]} />
+      <ambientLight intensity={0.55} />
+      <hemisphereLight args={['#f6f1e6', '#4c574f', 0.85]} />
+      {/* clé chaude, ombre douce */}
       <directionalLight
-        position={[4.5, 6.5, 4]}
-        intensity={2.5}
-        color="#fff3dd"
+        position={[3.6, 6.2, 4.2]}
+        intensity={2.6}
+        color="#fff2dc"
         castShadow
         shadow-mapSize={[1024, 1024]}
-        shadow-camera-left={-6}
-        shadow-camera-right={6}
-        shadow-camera-top={6}
-        shadow-camera-bottom={-6}
-        shadow-bias={-0.0005}
+        shadow-camera-left={-5}
+        shadow-camera-right={5}
+        shadow-camera-top={5}
+        shadow-camera-bottom={-5}
+        shadow-bias={-0.0006}
+        shadow-radius={4}
       />
-      <Orbit paused={paused} />
+      {/* remplissage froid, sans ombre */}
+      <directionalLight position={[-4.5, 2.4, 2.8]} intensity={0.55} color="#dfeaf2" />
+      {/* contre-jour : détache les lames du fond */}
+      <directionalLight position={[-1.5, 3.2, -5]} intensity={0.9} color="#cfe3d6" />
+      <Rig paused={paused} />
     </Canvas>
   );
 };
