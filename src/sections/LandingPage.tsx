@@ -17,7 +17,6 @@ import {
 import { startCheckout, type User } from '../lib/api';
 import { PLANS, money, type PlanId } from '../lib/plans';
 import { planText, LanguageToggle, useI18n, type TKey } from '../i18n';
-import { HeroDawn } from './HeroDawn';
 import '../landing3.css';
 
 // three.js is ~600 kB and only the sculpture needs it — keep it off first paint.
@@ -197,7 +196,15 @@ export const LandingPage = ({
 
       {/* ── hero plein écran ────────────────────────────────── */}
       <header className="tw3-hero">
-        <HeroDawn />
+        <img
+          className="tw3-hero-img"
+          src="/images/hero-dawn.jpg"
+          alt=""
+          width="1920"
+          height="1080"
+          fetchPriority="high"
+          decoding="async"
+        />
 
         <div className="tw3-hero-inner">
           <p className="tw3-eyebrow">

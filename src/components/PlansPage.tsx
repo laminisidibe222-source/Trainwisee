@@ -122,7 +122,7 @@ export const PlansPage = ({
             <p className="mt-1 text-sm text-slate-600">{t('plans.empty.sub')}</p>
             <button
               onClick={onNew}
-              className="mt-4 inline-flex items-center gap-2 rounded-full bg-[#2952FF] px-5 py-2.5 text-sm font-bold text-white hover:shadow-[0_10px_26px_-14px_rgba(41,82,255,0.9)]"
+              className="mt-4 inline-flex items-center gap-2 rounded-full bg-[#f5b455] px-5 py-2.5 text-sm font-bold text-[#241503] hover:shadow-[0_10px_26px_-14px_rgba(41,82,255,0.9)]"
             >
               {t('plans.empty.cta')} <ArrowRight size={15} />
             </button>

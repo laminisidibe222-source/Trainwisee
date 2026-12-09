@@ -128,3 +128,17 @@ La page publique vit dans `src/sections/LandingPage.tsx` (classes `.tw3`) et
 sans image externe. La sculpture 3D du plan hebdomadaire est descendue dans la
 section « aperçu » (`.tw3-stage`), et reste coupée sous `prefers-reduced-motion`
 via le bouton « mouvement » de la barre de navigation.
+
+
+## Thème crépuscule (espace connecté)
+
+Après la landing, toutes les pages connectées (**auth, dashboard, programmes,
+wizard, blueprint**) partagent la palette crépuscule : fond violet profond,
+cartes violettes translucides, texte crème, accents or et rose.
+
+- `src/dusk.css` est activé par la classe `dusk` posée sur `<html>` dans
+  `App.tsx` dès que la route n'est pas la landing (`html.dusk …`).
+- `src/components/dash/theme.ts` (`C`) porte la même palette pour les
+  graphiques et les styles inline.
+- Le hero de la landing utilise une photo (`public/images/hero-dawn.jpg`) sur
+  panneau droit avec fondu, texte à gauche.

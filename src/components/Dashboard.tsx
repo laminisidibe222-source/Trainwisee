@@ -313,10 +313,10 @@ export const Dashboard = ({
                 <ul>
                   {volumes.map((day, index) => {
                     const badge = index % 3 === 0
-                      ? { label: t('dash.badgePush'), bg: 'rgba(29,106,82,0.10)', color: C.green }
+                      ? { label: t('dash.badgePush'), bg: 'rgba(245,180,85,0.18)', color: '#ffd98a' }
                       : index % 3 === 1
-                        ? { label: t('dash.badgePull'), bg: 'rgba(132,204,22,0.16)', color: '#4D7C0F' }
-                        : { label: t('dash.badgeLegs'), bg: 'rgba(245,165,36,0.16)', color: '#96631A' };
+                        ? { label: t('dash.badgePull'), bg: 'rgba(212,87,156,0.20)', color: '#ffb3d1' }
+                        : { label: t('dash.badgeLegs'), bg: 'rgba(169,123,255,0.22)', color: '#d9c4ff' };
                     return (
                       <li
                         key={`${day.day}-${index}`}
@@ -442,12 +442,12 @@ export const Dashboard = ({
                       }}
                     >
                       {p.popular && !isCurrent && (
-                        <span className="absolute -top-2.5 left-4 rounded-full px-2 py-0.5 text-[9px] font-bold uppercase tracking-[0.1em] text-white" style={{ background: C.green }}>
+                        <span className="absolute -top-2.5 left-4 rounded-full px-2 py-0.5 text-[9px] font-bold uppercase tracking-[0.1em] text-[#241503]" style={{ background: C.green }}>
                           {t('landing.pricing.popular')}
                         </span>
                       )}
                       {isCurrent && (
-                        <span className="absolute -top-2.5 left-4 rounded-full px-2 py-0.5 text-[9px] font-bold uppercase tracking-[0.1em] text-white" style={{ background: C.green }}>
+                        <span className="absolute -top-2.5 left-4 rounded-full px-2 py-0.5 text-[9px] font-bold uppercase tracking-[0.1em] text-[#241503]" style={{ background: C.green }}>
                           {t('dash.current')}
                         </span>
                       )}
@@ -472,8 +472,8 @@ export const Dashboard = ({
                       <button
                         onClick={() => (isCurrent ? onOpenPlans() : (setChoice(p.id), checkout(p.id)))}
                         disabled={paying || isCurrent}
-                        className="mt-3 w-full rounded-lg px-3 py-2 text-[11.5px] font-bold transition-colors disabled:opacity-70"
-                        style={isCurrent ? { background: C.mint, color: C.greenDark } : { background: C.green, color: '#fff' }}
+                        className="mt-3 w-full rounded-lg px-3 py-2 text-[11.5px] font-bold text-[#241503] transition-colors disabled:opacity-70"
+                        style={isCurrent ? { background: 'rgba(245,180,85,0.16)', color: '#ffd98a' } : { background: C.green, color: '#241503' }}
                       >
                         {isCurrent ? t('dash.current') : paying && selected ? t('landing.pricing.redirecting') : t('landing.pricing.pay', { price: `${money(p.amount, lang)} FCFA` })}
                       </button>

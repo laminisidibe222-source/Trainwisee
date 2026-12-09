@@ -80,7 +80,7 @@ export const Shell = ({
         }}
         aria-current={on ? 'page' : undefined}
         className={`rounded-full px-3.5 py-2 text-[13px] font-semibold transition-colors ${
-          on ? 'text-white' : 'text-[#5E6B66] hover:bg-black/[0.04] hover:text-[#20302B]'
+          on ? 'text-[#241503]' : 'text-[#C9BEDF] hover:bg-white/[0.06] hover:text-white'
         }`}
         style={on ? { background: C.green } : undefined}
       >
@@ -98,7 +98,7 @@ export const Shell = ({
           aria-label={t('nav.openMenu')}
           aria-expanded={open}
           aria-controls="tw-drawer"
-          className="grid h-10 w-10 shrink-0 place-items-center rounded-xl text-white"
+          className="grid h-10 w-10 shrink-0 place-items-center rounded-xl text-[#241503]"
           style={{ background: C.green }}
         >
           <Menu size={18} />
@@ -110,7 +110,7 @@ export const Shell = ({
           <LanguageToggle />
           <button
             onClick={() => go('new')}
-            className="inline-flex items-center gap-1 rounded-full px-3 py-2 text-[11px] font-bold text-white"
+            className="inline-flex items-center gap-1 rounded-full px-3 py-2 text-[11px] font-bold text-[#241503]"
             style={{ background: C.green }}
           >
             <Plus size={13} /> {t('nav.newShort')}
@@ -154,11 +154,11 @@ export const Shell = ({
                 key={id}
                 onClick={() => go(id)}
                 className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13.5px] font-semibold transition-colors ${
-                  on ? 'text-white' : 'text-[#5E6B66] hover:bg-black/[0.04]'
+                  on ? 'text-[#241503]' : 'text-[#C9BEDF] hover:bg-white/[0.06]'
                 }`}
                 style={on ? { background: C.green } : undefined}
               >
-                <Icon size={17} className={on ? 'text-white' : 'text-[#94A29C]'} />
+                <Icon size={17} className={on ? 'text-[#241503]' : 'text-[#94A29C]'} />
                 {t(key)}
               </button>
             );
@@ -173,7 +173,7 @@ export const Shell = ({
         </div>
 
         <div className="mt-3 flex items-center gap-2.5 border-t border-black/[0.06] pt-4">
-          <span className="grid h-9 w-9 place-items-center rounded-full text-[11px] font-extrabold text-white" style={{ background: C.green }}>
+          <span className="grid h-9 w-9 place-items-center rounded-full text-[11px] font-extrabold text-[#241503]" style={{ background: C.green }}>
             {initials}
           </span>
           <div className="min-w-0 flex-1">
@@ -213,7 +213,7 @@ export const Shell = ({
               </button>
               <div className="hidden items-center gap-2 border-l border-black/[0.08] pl-3 sm:flex">
                 <span className="text-[12px] font-semibold" style={{ color: C.ink }}>{displayName}</span>
-                <span className="grid h-8 w-8 place-items-center rounded-full text-[10.5px] font-extrabold text-white" style={{ background: C.green }}>
+                <span className="grid h-8 w-8 place-items-center rounded-full text-[10.5px] font-extrabold text-[#241503]" style={{ background: C.green }}>
                   {initials}
                 </span>
               </div>

@@ -146,7 +146,7 @@ export const NextBand = ({
             <button
               onClick={onOpen}
               className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg px-4 py-2.5 text-[12px] font-bold text-white sm:w-auto"
-              style={{ background: C.green }}
+              style={{ background: C.green, color: '#241503' }}
             >
               {t('dash.openFull')} <ArrowRight size={13} />
             </button>

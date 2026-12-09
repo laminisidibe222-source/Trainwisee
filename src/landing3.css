@@ -190,12 +190,43 @@
   isolation: isolate;
 }
 
-.tw3-scene {
+.tw3-hero-img {
   position: absolute;
   inset: 0;
+  z-index: 0;
   width: 100%;
   height: 100%;
-  z-index: 0;
+  object-fit: cover;
+  object-position: 16% 48%;
+  filter: saturate(1.05) contrast(1.02);
+}
+
+@media (max-width: 767px) {
+  .tw3-hero-img {
+    object-position: 10% 44%;
+  }
+}
+
+/* Desktop : la photo occupe la moitié droite, le texte garde la gauche nette */
+@media (min-width: 900px) {
+  .tw3-hero-img {
+    left: auto;
+    right: 0;
+    width: 58%;
+    object-position: 54% 50%;
+    -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 26%, #000 100%);
+    mask-image: linear-gradient(to right, transparent 0%, #000 26%, #000 100%);
+  }
+}
+
+/* voile coloré qui raccorde la photo au reste de la page */
+.tw3-hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(180deg, rgba(21, 15, 40, 0.55) 0%, rgba(21, 15, 40, 0) 30%, rgba(21, 15, 40, 0.35) 100%);
+  pointer-events: none;
 }
 
 .tw3-hero::after {
@@ -205,8 +236,8 @@
   inset: 0;
   z-index: 1;
   background:
-    linear-gradient(100deg, rgba(21, 15, 40, 0.94) 0%, rgba(21, 15, 40, 0.82) 40%, rgba(21, 15, 40, 0.34) 64%, rgba(21, 15, 40, 0) 82%),
-    linear-gradient(180deg, rgba(21, 15, 40, 0.72) 0%, rgba(21, 15, 40, 0) 30%);
+    linear-gradient(100deg, rgba(21, 15, 40, 0.98) 0%, rgba(21, 15, 40, 0.9) 42%, rgba(21, 15, 40, 0.35) 68%, rgba(21, 15, 40, 0.05) 88%),
+    linear-gradient(180deg, rgba(21, 15, 40, 0.66) 0%, rgba(21, 15, 40, 0) 32%);
   pointer-events: none;
 }
 

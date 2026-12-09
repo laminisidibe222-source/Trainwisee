@@ -77,6 +77,11 @@ function App() {
 
   const route = useMemo(() => routeFromUrl(url), [url]);
 
+  // La landing a sa propre palette ; le reste de l'app vit en crépuscule.
+  useEffect(() => {
+    document.documentElement.classList.toggle('dusk', route.name !== 'landing');
+  }, [route.name]);
+
   const navigate = useCallback((to: string, opts?: { replace?: boolean }) => {
     const current = window.location.pathname + window.location.search;
     if (to !== current) {

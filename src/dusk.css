@@ -1,0 +1,337 @@
+/* ═══════════════════════════════════════════════════════════════
+   TrainWise — thème « crépuscule » pour l'espace connecté
+   (auth, dashboard, plans, wizard, blueprint).
+
+   Tout est porté par `html.dusk`, posé par App.tsx dès qu'on quitte la
+   landing. La landing garde ses propres classes .tw3 : rien ne fuit.
+   ═══════════════════════════════════════════════════════════════ */
+
+html.dusk {
+  color-scheme: dark;
+}
+
+html.dusk body {
+  background:
+    radial-gradient(120% 90% at 8% 0%, #2b1d4d 0%, rgba(43, 29, 77, 0) 58%),
+    radial-gradient(90% 80% at 100% 0%, #4a2450 0%, rgba(74, 36, 80, 0) 60%),
+    linear-gradient(180deg, #191130 0%, #150f28 55%, #120d22 100%);
+  background-attachment: fixed;
+  color: #fff6e8;
+}
+
+/* ── surfaces ─────────────────────────────────────────────────── */
+html.dusk .bg-white,
+html.dusk .glass-card,
+html.dusk .glass-panel {
+  background-color: rgba(38, 26, 66, 0.92);
+  border-color: rgba(255, 246, 232, 0.12);
+  color: #fff6e8;
+}
+
+html.dusk .glass-card {
+  box-shadow: 0 22px 48px -40px rgba(0, 0, 0, 0.9);
+}
+
+html.dusk .glass-card:hover {
+  border-color: rgba(245, 180, 85, 0.45);
+  box-shadow: 0 18px 40px -34px rgba(245, 180, 85, 0.5);
+}
+
+html.dusk .bg-slate-50,
+html.dusk .bg-slate-100,
+html.dusk .bg-slate-200 {
+  background-color: rgba(255, 246, 232, 0.07);
+}
+
+html.dusk .bg-slate-800,
+html.dusk .bg-slate-900,
+html.dusk .bg-black {
+  background-color: #2a1d47;
+}
+
+/* bouton principal : noir + texte blanc → or + encre */
+html.dusk .bg-black.text-white,
+html.dusk .bg-slate-900.text-white {
+  background-image: linear-gradient(135deg, #ffd98a 0%, #f5b455 100%);
+  background-color: #f5b455;
+  color: #241503;
+}
+
+html.dusk .bg-lime-600,
+html.dusk .bg-lime-500 {
+  background-color: #f5b455;
+  color: #241503;
+}
+
+html.dusk .bg-lime-100,
+html.dusk .bg-lime-50 {
+  background-color: rgba(245, 180, 85, 0.16);
+}
+
+/* ── texte ────────────────────────────────────────────────────── */
+html.dusk .text-slate-900,
+html.dusk .text-slate-800,
+html.dusk .text-black {
+  color: #fff6e8;
+}
+
+html.dusk .text-slate-700,
+html.dusk .text-slate-600 {
+  color: rgba(255, 246, 232, 0.78);
+}
+
+html.dusk .text-slate-500 {
+  color: rgba(255, 246, 232, 0.7);
+}
+
+html.dusk .text-slate-400,
+html.dusk .text-slate-300 {
+  color: rgba(255, 246, 232, 0.6);
+}
+
+html.dusk .text-lime-700,
+html.dusk .text-lime-600 {
+  color: #ffd98a;
+}
+
+/* pastilles sémantiques : on garde le sens, on remonte le contraste */
+html.dusk .text-red-600,
+html.dusk .text-red-700,
+html.dusk .text-rose-600,
+html.dusk .text-rose-700 {
+  color: #ff9aa9;
+}
+
+html.dusk .bg-red-50,
+html.dusk .bg-red-100,
+html.dusk .bg-rose-50 {
+  background-color: rgba(255, 122, 144, 0.14);
+}
+
+html.dusk .text-amber-900,
+html.dusk .text-amber-700 {
+  color: #ffd98a;
+}
+
+html.dusk .bg-amber-50,
+html.dusk .bg-amber-100 {
+  background-color: rgba(245, 180, 85, 0.16);
+}
+
+/* ── bordures, anneaux, séparateurs ───────────────────────────── */
+html.dusk .border-slate-100,
+html.dusk .border-slate-200,
+html.dusk .border-slate-300,
+html.dusk .border-white,
+html.dusk .border-black {
+  border-color: rgba(255, 246, 232, 0.14);
+}
+
+html.dusk .border-red-200,
+html.dusk .border-rose-200,
+html.dusk .border-amber-200 {
+  border-color: rgba(255, 154, 169, 0.28);
+}
+
+html.dusk .border-lime-600,
+html.dusk .border-lime-500 {
+  border-color: rgba(245, 180, 85, 0.55);
+}
+
+html.dusk .ring-lime-600,
+html.dusk .ring-slate-900,
+html.dusk .ring-black {
+  --tw-ring-color: rgba(245, 180, 85, 0.5);
+}
+
+html.dusk .ring-slate-200,
+html.dusk .ring-white {
+  --tw-ring-color: rgba(255, 246, 232, 0.16);
+}
+
+html.dusk .divide-slate-200 > :not([hidden]) ~ :not([hidden]) {
+  border-color: rgba(255, 246, 232, 0.1);
+}
+
+html.dusk hr {
+  border-color: rgba(255, 246, 232, 0.1);
+}
+
+/* ── formulaires ──────────────────────────────────────────────── */
+html.dusk input,
+html.dusk select,
+html.dusk textarea {
+  background-color: rgba(255, 246, 232, 0.06);
+  border-color: rgba(255, 246, 232, 0.16);
+  color: #fff6e8;
+}
+
+html.dusk input::placeholder,
+html.dusk textarea::placeholder {
+  color: rgba(255, 246, 232, 0.55);
+}
+
+html.dusk input:focus,
+html.dusk select:focus,
+html.dusk textarea:focus {
+  border-color: rgba(245, 180, 85, 0.75);
+  outline-color: rgba(245, 180, 85, 0.6);
+}
+
+html.dusk select option {
+  background-color: #241a3f;
+  color: #fff6e8;
+}
+
+/* champs de recherche avec icône : le fond sombre suffit */
+html.dusk .bg-white.rounded-full input {
+  background-color: transparent;
+}
+
+/* ── divers ───────────────────────────────────────────────────── */
+html.dusk .shadow-xl,
+html.dusk .shadow-2xl,
+html.dusk .shadow-lg,
+html.dusk .shadow-md {
+  box-shadow: 0 30px 60px -44px rgba(0, 0, 0, 0.95);
+}
+
+html.dusk ::-webkit-scrollbar-track {
+  background: #1a1230;
+}
+
+html.dusk ::-webkit-scrollbar-thumb {
+  background: #3c2b5e;
+}
+
+html.dusk ::-webkit-scrollbar-thumb:hover {
+  background: #503a78;
+}
+
+html.dusk .aurora,
+html.dusk .text-gradient {
+  color: #fff6e8;
+}
+
+html.dusk .text-gradient {
+  background: linear-gradient(135deg, #fff6e8 0%, #c9b4e8 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* le halo d'auth devient or/rose */
+html.dusk .tw-aurora {
+  background: radial-gradient(60% 60% at 50% 0%, rgba(245, 180, 85, 0.28) 0%, rgba(212, 87, 156, 0.16) 45%, rgba(21, 15, 40, 0) 100%);
+}
+
+/* tableaux */
+html.dusk table thead {
+  background-color: rgba(255, 246, 232, 0.04);
+}
+
+html.dusk table tbody tr:hover {
+  background-color: rgba(255, 246, 232, 0.04);
+}
+
+/* ── couleurs codées en dur dans les composants (classes arbitraires) ── */
+html.dusk .text-\[\#8A9299\],
+html.dusk .text-\[\#94A29C\],
+html.dusk .text-\[\#A7B2AD\],
+html.dusk .text-\[\#B6C0BB\] {
+  color: rgba(255, 246, 232, 0.62);
+}
+
+html.dusk .text-\[\#5E6B66\],
+html.dusk .text-\[\#6B7A74\],
+html.dusk .text-\[\#6E7A6B\],
+html.dusk .text-\[\#6B7F78\],
+html.dusk .text-\[\#3E4A52\] {
+  color: rgba(255, 246, 232, 0.74);
+}
+
+html.dusk .text-\[\#20302B\],
+html.dusk .text-\[\#23352F\],
+html.dusk .text-\[\#1B241C\],
+html.dusk .text-\[\#2F4A42\] {
+  color: #fff6e8;
+}
+
+html.dusk .text-\[\#2952FF\] {
+  color: #ffd98a;
+}
+
+html.dusk .text-\[\#E9B93B\] {
+  color: #ffd98a;
+}
+
+html.dusk .bg-\[\#F3F7F5\],
+html.dusk .bg-\[\#F3F5F3\],
+html.dusk .bg-\[\#EAEEEC\],
+html.dusk .bg-\[\#FAFBF8\],
+html.dusk .bg-\[\#EDF2EE\] {
+  background-color: rgba(255, 246, 232, 0.06);
+}
+
+html.dusk .bg-\[\#EEF2FF\] {
+  background-color: rgba(255, 246, 232, 0.09);
+}
+
+html.dusk .bg-\[\#B6FF3C\] {
+  background-image: linear-gradient(135deg, #ffd98a, #f5b455);
+  background-color: #f5b455;
+  color: #241503;
+}
+
+html.dusk .bg-\[\#E9B93B\] {
+  background-color: #f5b455;
+  color: #241503;
+}
+
+html.dusk .border-\[\#EAEEEC\],
+html.dusk .border-\[\#3E5A52\] {
+  border-color: rgba(255, 246, 232, 0.16);
+}
+
+html.dusk .bg-\[\#E7F0EC\]\/85 {
+  background-color: rgba(21, 15, 40, 0.85);
+}
+
+/* contenu secondaire : on remonte d'un cran pour rester lisible */
+html.dusk .text-\[10px\].uppercase,
+html.dusk .text-\[10\.5px\].uppercase,
+html.dusk .text-\[11px\].uppercase {
+  letter-spacing: 0.1em;
+}
+
+/* marque : TRAIN passe en crème sur les surfaces sombres */
+html.dusk .tw-logo__train {
+  color: #fff6e8;
+}
+
+html.dusk .tw-logo__wise {
+  color: #ffd98a;
+}
+
+/* surfaces blanches posées en style inline dans les composants existants */
+html.dusk [style*="#F7FAF8"],
+html.dusk [style*="#F3F7F5"],
+html.dusk [style*="#F3F5F3"],
+html.dusk [style*="#EAEEEC"],
+html.dusk [style*="#FFFFFF"],
+html.dusk [style*="#ffffff"],
+html.dusk [style*="#F9FBF8"] {
+  background-color: rgba(255, 246, 232, 0.06) !important;
+  border-color: rgba(255, 246, 232, 0.12) !important;
+}
+
+/* React sérialise les styles inline en rgb(...) : on cible cette forme */
+html.dusk [style*="rgb(247, 250, 248)"],
+html.dusk [style*="rgb(243, 247, 245)"],
+html.dusk [style*="rgb(243, 245, 243)"],
+html.dusk [style*="rgb(234, 238, 236)"],
+html.dusk [style*="rgb(255, 255, 255)"],
+html.dusk [style*="rgb(238, 242, 255)"] {
+  background-color: rgba(255, 246, 232, 0.06) !important;
+  border-color: rgba(255, 246, 232, 0.12) !important;
+}
