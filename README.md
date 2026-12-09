@@ -118,3 +118,13 @@ Cookies are `Secure` automatically because Vercel sets `NODE_ENV=production`.
 
 `npm run build` then `npm start` — the API serves `dist/` itself, one process, no
 proxy. Set `NODE_ENV=production` and `DATABASE_URL` in the host's environment.
+
+
+## Landing « crépuscule »
+
+La page publique vit dans `src/sections/LandingPage.tsx` (classes `.tw3`) et
+`src/landing3.css`. Le hero est une illustration vectorielle plein écran
+(`src/sections/HeroDawn.tsx` : ciel violet → magenta → or, crêtes, lac, pins),
+sans image externe. La sculpture 3D du plan hebdomadaire est descendue dans la
+section « aperçu » (`.tw3-stage`), et reste coupée sous `prefers-reduced-motion`
+via le bouton « mouvement » de la barre de navigation.

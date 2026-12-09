@@ -11,6 +11,25 @@ export const en = {
 
   // ── the camp (new landing layer) ─────────────────────────────
   'camp.kicker': 'Camp TrainWise · week 1',
+
+  // ── hero « crépuscule » ────────────────────────────────────────
+  'hero3.eyebrow': 'TrainWise · plans that respect your body',
+  'hero3.word': 'TRAIN',
+  'hero3.word2': 'WISE',
+  'hero3.lead':
+    'Answer a few questions about your level, your equipment and your week. TrainWise builds a 12-week plan you can actually follow — sessions, sets, loads, and the recovery between them.',
+  'hero3.cta': 'Build my free blueprint',
+  'hero3.meta1': 'No subscription to start',
+  'hero3.meta2': '2 to 5 sessions a week',
+  'hero3.meta3': 'Blueprint ready in under two minutes',
+  'hero3.fact.weeks': 'Weeks, planned block by block',
+  'hero3.fact.levels': 'Starting points handled by the engine',
+  'hero3.fact.blocks': 'Progression blocks, deload included',
+  'hero3.fact.sub': 'Subscription needed to start',
+  'camp.plan': 'Plan',
+  'camp.popular': 'Most chosen',
+  'camp.motion.on': 'Start the animation',
+  'camp.motion.off': 'Stop the animation',
   'camp.title': 'Welcome to camp.',
   'camp.lead':
     'The hut is open. Pick the starting point that looks like you, and we write the twelve weeks from there — sessions, loads, calories, protein. No generic plan, no guessing.',
@@ -619,6 +638,25 @@ const fr: Record<TKey, string> = {
 
   // ── le camp (nouvelle couche d'accueil) ──────────────────────
   'camp.kicker': 'Camp TrainWise · semaine 1',
+
+  // ── hero « crépuscule » ────────────────────────────────────────
+  'hero3.eyebrow': 'TrainWise · des plans qui respectent ton corps',
+  'hero3.word': 'ENTRAÎNE',
+  'hero3.word2': 'MALIN',
+  'hero3.lead':
+    'Réponds à quelques questions sur ton niveau, ton matériel et ta semaine. TrainWise construit un plan de 12 semaines vraiment tenable — séances, séries, charges et la récupération entre elles.',
+  'hero3.cta': 'Créer mon blueprint gratuit',
+  'hero3.meta1': 'Aucun abonnement pour commencer',
+  'hero3.meta2': '2 à 5 séances par semaine',
+  'hero3.meta3': 'Blueprint prêt en moins de deux minutes',
+  'hero3.fact.weeks': 'Semaines planifiées bloc par bloc',
+  'hero3.fact.levels': 'Niveaux de départ gérés par le moteur',
+  'hero3.fact.blocks': 'Blocs de progression, déload inclus',
+  'hero3.fact.sub': "Abonnement nécessaire pour démarrer",
+  'camp.plan': 'Forfait',
+  'camp.popular': 'Le plus choisi',
+  'camp.motion.on': "Lancer l'animation",
+  'camp.motion.off': "Couper l'animation",
   'camp.title': 'Bienvenue au camp.',
   'camp.lead':
     'La cabane est ouverte. Choisis le point de départ qui te ressemble, et on écrit les douze semaines à partir de là — séances, charges, calories, protéines. Pas de plan générique, pas de devinette.',

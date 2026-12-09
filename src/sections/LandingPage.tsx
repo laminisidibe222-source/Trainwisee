@@ -2,7 +2,6 @@ import React, { Suspense, useState } from 'react';
 import { Logo, Avatar } from '../components/Logo';
 import {
   ArrowRight,
-  ArrowLeft,
   Activity,
   Zap,
   ShieldCheck,
@@ -13,16 +12,15 @@ import {
   X,
   LogIn,
   LogOut,
-  Volume2,
-  VolumeX,
   Sparkle,
 } from 'lucide-react';
 import { startCheckout, type User } from '../lib/api';
 import { PLANS, money, type PlanId } from '../lib/plans';
 import { planText, LanguageToggle, useI18n, type TKey } from '../i18n';
-import '../camp.css';
+import { HeroDawn } from './HeroDawn';
+import '../landing3.css';
 
-// three.js is ~600 kB and only the diorama needs it — keep it off the first paint.
+// three.js is ~600 kB and only the sculpture needs it — keep it off first paint.
 const HeroScene = React.lazy(() =>
   import('../three/HeroScene').then((m) => ({ default: m.HeroScene }))
 );
@@ -35,9 +33,17 @@ const PHOTOS = [
 ] as const;
 
 const START_POINTS = [
-  { id: 'debutant', num: '01', title: 'camp.h1', sub: 'camp.h1.sub', image: '/images/strength.jpg' },
-  { id: 'intermediaire', num: '02', title: 'camp.h2', sub: 'camp.h2.sub', image: '/images/running.jpg' },
-  { id: 'avance', num: '03', title: 'camp.h3', sub: 'camp.h3.sub', image: '/images/recovery.jpg' },
+  { id: 'debutant', num: '01', title: 'camp.h1', sub: 'camp.h1.sub' },
+  { id: 'intermediaire', num: '02', title: 'camp.h2', sub: 'camp.h2.sub' },
+  { id: 'avance', num: '03', title: 'camp.h3', sub: 'camp.h3.sub' },
+] as const;
+
+/** Faits produit, pas de chiffres inventés : ils viennent du moteur lui-même. */
+const HERO_FACTS = [
+  { value: '12', label: 'hero3.fact.weeks' },
+  { value: '3', label: 'hero3.fact.levels' },
+  { value: '4', label: 'hero3.fact.blocks' },
+  { value: '0', label: 'hero3.fact.sub' },
 ] as const;
 
 export const LandingPage = ({
@@ -59,7 +65,7 @@ export const LandingPage = ({
 }) => {
   const [menuOpen, setMenuOpen] = useState(false);
   const [motion, setMotion] = useState(true);
-  const [start, setStart] = useState(1);
+  const [start, setStart] = useState(0);
   const [paying, setPaying] = useState<string | null>(null);
   const [payError, setPayError] = useState(false);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
@@ -75,12 +81,12 @@ export const LandingPage = ({
   ];
 
   const features: { icon: React.ReactNode; title: string; desc: string }[] = [
-    { icon: <Activity size={18} />, title: t('landing.features.f1.title'), desc: t('landing.features.f1.desc') },
-    { icon: <Zap size={18} />, title: t('landing.features.f2.title'), desc: t('landing.features.f2.desc') },
-    { icon: <ShieldCheck size={18} />, title: t('landing.features.f3.title'), desc: t('landing.features.f3.desc') },
-    { icon: <Download size={18} />, title: t('landing.features.f4.title'), desc: t('landing.features.f4.desc') },
-    { icon: <Sparkles size={18} />, title: t('landing.features.f5.title'), desc: t('landing.features.f5.desc') },
-    { icon: <Check size={18} />, title: t('landing.features.f6.title'), desc: t('landing.features.f6.desc') },
+    { icon: <Activity size={17} />, title: t('landing.features.f1.title'), desc: t('landing.features.f1.desc') },
+    { icon: <Zap size={17} />, title: t('landing.features.f2.title'), desc: t('landing.features.f2.desc') },
+    { icon: <ShieldCheck size={17} />, title: t('landing.features.f3.title'), desc: t('landing.features.f3.desc') },
+    { icon: <Download size={17} />, title: t('landing.features.f4.title'), desc: t('landing.features.f4.desc') },
+    { icon: <Sparkles size={17} />, title: t('landing.features.f5.title'), desc: t('landing.features.f5.desc') },
+    { icon: <Check size={17} />, title: t('landing.features.f6.title'), desc: t('landing.features.f6.desc') },
   ];
 
   const steps = [
@@ -110,17 +116,15 @@ export const LandingPage = ({
     else setPayError(true);
   };
 
-  const shift = (dir: number) => setStart((s) => (s + dir + START_POINTS.length) % START_POINTS.length);
-
   return (
-    <div className="tw2">
+    <div className="tw3">
       {/* ── nav ─────────────────────────────────────────────── */}
-      <nav className="tw2-nav">
-        <button className="tw2-brand" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} aria-label="TrainWise">
-          <Logo size={26} />
+      <nav className="tw3-nav">
+        <button className="tw3-brand" onClick={onHome} aria-label="TrainWise">
+          <Logo size={22} tone="light" />
         </button>
 
-        <div className="tw2-navlinks">
+        <div className="tw3-navlinks">
           {navLinks.map((l) => (
             <a key={l.href} href={l.href}>
               {l.label}
@@ -128,305 +132,356 @@ export const LandingPage = ({
           ))}
         </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          <div className="tw2-pill" role="group" aria-label="Contrôles">
+        <div className="tw3-nav-right">
+          <div className="tw3-controls">
             <LanguageToggle />
             <button
-              className="tw2-ico tw2-nav-motion"
+              className="tw3-ico"
               onClick={() => setMotion((m) => !m)}
-              aria-label={motion ? 'Couper les animations' : 'Relancer les animations'}
+              aria-label={motion ? t('camp.motion.off') : t('camp.motion.on')}
               title={t('camp.motion')}
             >
-              {motion ? <Sparkle size={16} /> : <Sparkles size={16} />}
+              {motion ? <Sparkle size={15} /> : <Sparkles size={15} />}
             </button>
-            {user ? (
-              <button className="tw2-ico tw2-nav-login" onClick={onLogout} aria-label={t('nav.logout')} title={t('nav.logout')}>
-                <LogOut size={16} />
-              </button>
-            ) : (
-              <button className="tw2-ico tw2-nav-login" onClick={onLogin} aria-label={t('nav.login')} title={t('nav.login')}>
-                <LogIn size={16} />
-              </button>
-            )}
-            <button className="tw2-ico" onClick={() => setMenuOpen((v) => !v)} aria-label="Menu" aria-expanded={menuOpen}>
-              {menuOpen ? <X size={16} /> : <Menu size={16} />}
+            <button
+              className="tw3-ico tw3-nav-login"
+              onClick={user ? onLogout : onLogin}
+              aria-label={user ? t('nav.logout') : t('nav.login')}
+              title={user ? t('nav.logout') : t('nav.login')}
+            >
+              {user ? <LogOut size={15} /> : <LogIn size={15} />}
+            </button>
+            <button className="tw3-ico tw3-nav-menu" onClick={() => setMenuOpen((v) => !v)} aria-label="Menu" aria-expanded={menuOpen}>
+              {menuOpen ? <X size={15} /> : <Menu size={15} />}
             </button>
           </div>
 
           {user ? (
-            <button className="tw2-ghost tw2-btn--sm" onClick={onOpenPlans} title={user.name || user.email}>
+            <button className="tw3-ghost tw3-sm" onClick={onOpenPlans} title={user.name || user.email}>
               <Avatar label={user.name || user.email} size={18} />
               <span style={{ maxWidth: 110, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                 {user.name || user.email}
               </span>
             </button>
           ) : (
-            <button className="tw2-btn tw2-btn--sm tw2-nav-cta" onClick={onGetBlueprint}>
+            <button className="tw3-btn tw3-sm tw3-nav-cta" onClick={onGetBlueprint}>
               {t('nav.get')}
-              <span className="tw2-btn-dot">
-                <ArrowRight size={12} />
-              </span>
+              <ArrowRight size={14} />
             </button>
           )}
         </div>
+
+        {menuOpen && (
+          <div className="tw3-sheet">
+            {navLinks.map((l) => (
+              <a key={l.href} href={l.href} onClick={() => setMenuOpen(false)}>
+                {l.label}
+              </a>
+            ))}
+            <div className="tw3-sheet-row">
+              {!user && (
+                <button className="tw3-ghost tw3-sm" onClick={() => { setMenuOpen(false); onLogin(); }}>
+                  {t('nav.login')}
+                </button>
+              )}
+              <button className="tw3-ghost tw3-sm" onClick={() => { setMenuOpen(false); onSignup(); }}>
+                {t('nav.signup')}
+              </button>
+              <button className="tw3-btn tw3-sm" onClick={() => { setMenuOpen(false); onGetBlueprint(); }}>
+                {t('nav.get')}
+              </button>
+            </div>
+          </div>
+        )}
       </nav>
 
-      {menuOpen && (
-        <div style={{ padding: '14px 20px', display: 'grid', gap: 10, background: '#f7efe2', borderBottom: '1px solid rgba(75,51,34,0.16)' }}>
-          {navLinks.map((l) => (
-            <a key={l.href} href={l.href} onClick={() => setMenuOpen(false)} style={{ color: '#4b3322', fontSize: 13.5, textDecoration: 'none' }}>
-              {l.label}
+      {/* ── hero plein écran ────────────────────────────────── */}
+      <header className="tw3-hero">
+        <HeroDawn />
+
+        <div className="tw3-hero-inner">
+          <p className="tw3-eyebrow">
+            <i /> {t('hero3.eyebrow')}
+          </p>
+
+          <h1 className="tw3-word">
+            {t('hero3.word')}
+            <br />
+            <em>{t('hero3.word2')}</em>
+          </h1>
+
+          <p className="tw3-hero-copy">{t('hero3.lead')}</p>
+
+          <div className="tw3-hero-actions">
+            <button className="tw3-btn" onClick={onGetBlueprint}>
+              {t('hero3.cta')}
+              <ArrowRight size={15} />
+            </button>
+            <a className="tw3-ghost" href="#preview">
+              {t('camp.sample')}
             </a>
-          ))}
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginTop: 4 }}>
-            <LanguageToggle />
-            {!user && (
-              <button className="tw2-ghost tw2-btn--sm" onClick={() => { setMenuOpen(false); onLogin(); }}>
-                {t('nav.login')}
-              </button>
-            )}
-            <button className="tw2-ghost tw2-btn--sm" onClick={onSignup}>
-              {t('nav.signup')}
-            </button>
-            <button className="tw2-btn tw2-btn--sm tw2-nav-cta" onClick={onGetBlueprint}>
-              {t('nav.get')}
-            </button>
+          </div>
+
+          <div className="tw3-hero-meta">
+            <span>{t('hero3.meta1')}</span>
+            <span>{t('hero3.meta2')}</span>
+            <span>
+              <span>{t('hero3.meta3')}</span>
+            </span>
           </div>
         </div>
-      )}
 
-      {/* ── diorama hero ────────────────────────────────────── */}
-      <header className="tw2-hero">
-        <div className="tw2-scene">
-          <Suspense fallback={null}>
-            <HeroScene paused={!motion} />
-          </Suspense>
-        </div>
-
-        <div className="tw2-title">
-          <h1>
-            {t('landing.hero.t1')}
-            <br />
-            <em>{t('landing.hero.t2')}</em>
-          </h1>
-          <svg className="tw2-title-strokes" width="220" height="14" viewBox="0 0 220 14" aria-hidden="true">
-            <path d="M2 6c52-5 120-5 216 1" stroke="#fffaf0" strokeWidth="5" strokeLinecap="round" fill="none" opacity="0.85" />
-            <path d="M10 12c48-4 100-4 168 1" stroke="#b6ff3c" strokeWidth="4" strokeLinecap="round" fill="none" opacity="0.9" />
-          </svg>
-        </div>
-
-        <p className="tw2-arrow-note">
-          {t('camp.play')}
-          <svg width="34" height="30" viewBox="0 0 34 30" aria-hidden="true">
-            <path d="M4 2c14 3 22 12 22 24" stroke="#fffaf0" strokeWidth="2.4" strokeLinecap="round" fill="none" />
-            <path d="M19 22l7 5 5-7" stroke="#fffaf0" strokeWidth="2.4" strokeLinecap="round" fill="none" />
-          </svg>
-        </p>
+        <span className="tw3-scroll" aria-hidden="true">
+          <span />
+        </span>
       </header>
 
-      {/* ── torn parchment welcome ──────────────────────────── */}
-      <section className="tw2-paper tw2-welcome">
-        <span className="tw2-kicker">{t('camp.kicker')}</span>
-        <h2 className="tw2-display">{t('camp.title')}</h2>
-        <p>{t('camp.lead')}</p>
-        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-          <button className="tw2-btn" onClick={onGetBlueprint}>
-            {t('camp.cta')}
-            <span className="tw2-btn-dot">
-              <ArrowRight size={12} />
-            </span>
-          </button>
-          <button className="tw2-ghost" onClick={onGetBlueprint}>
-            {t('camp.sample')}
-          </button>
-        </div>
-      </section>
-
-      {/* ── choose your starting point ──────────────────────── */}
-      <section className="tw2-choose">
-        <h2>{t('camp.choose')}</h2>
-        <div className="tw2-row">
-          <button className="tw2-arrow" onClick={() => shift(-1)} aria-label={t('camp.prev')}>
-            <ArrowLeft size={17} />
-          </button>
-
-          {START_POINTS.map((s, i) => (
-            <button
-              key={s.id}
-              className="tw2-hero-card"
-              data-on={start === i}
-              onClick={() => setStart(i)}
-              aria-pressed={start === i}
-            >
-              <span className="tw2-hero-num">Fig. {s.num}</span>
-              <b>{t(s.title as TKey)}</b>
-              <small>{t(s.sub as TKey)}</small>
-            </button>
-          ))}
-
-          <button className="tw2-arrow" onClick={() => shift(1)} aria-label={t('camp.next')}>
-            <ArrowRight size={17} />
-          </button>
-        </div>
-        <div className="tw2-dots" aria-hidden="true">
-          {START_POINTS.map((s, i) => (
-            <i key={s.id} data-on={start === i} />
-          ))}
-        </div>
-        <p className="tw2-note">{t('camp.note')}</p>
-      </section>
-
-      {/* ── features ────────────────────────────────────────── */}
-      <section className="tw2-section" id="features">
-        <div className="tw2-head">
+      {/* ── bienvenue + chiffres ────────────────────────────── */}
+      <section className="tw3-band tw3-band--tight">
+        <div className="tw3-wrap tw3-welcome">
           <div>
-            <span className="tw2-kicker">{t('landing.eyebrow.system')}</span>
-            <h2 className="tw2-h2">{t('landing.features.title')}</h2>
-          </div>
-          <p className="tw2-lead">{t('landing.features.sub')}</p>
-        </div>
-        <div className="tw2-features">
-          {features.map((f) => (
-            <article className="tw2-card" key={f.title}>
-              <span className="tw2-badge">{f.icon}</span>
-              <h3>{f.title}</h3>
-              <p>{f.desc}</p>
-            </article>
-          ))}
-        </div>
-      </section>
-
-      {/* ── how it works ────────────────────────────────────── */}
-      <section className="tw2-section" id="how-it-works">
-        <div className="tw2-head">
-          <div>
-            <span className="tw2-kicker">{t('landing.eyebrow.how')}</span>
-            <h2 className="tw2-h2">{t('landing.how.title')}</h2>
-          </div>
-          <p className="tw2-lead">{t('landing.how.sub')}</p>
-        </div>
-        <div className="tw2-steps">
-          {steps.map((s) => (
-            <article className="tw2-card tw2-step" key={s.title}>
-              <img src={s.image} alt="" loading="lazy" width="760" height="507" />
-              <div className="tw2-step-body">
-                <span className="tw2-step-num">{s.step}</span>
-                <h3>{s.title}</h3>
-                <p>{s.desc}</p>
-              </div>
-            </article>
-          ))}
-        </div>
-      </section>
-
-      {/* ── preview / photos ────────────────────────────────── */}
-      <section className="tw2-section" id="preview">
-        <div className="tw2-head">
-          <div>
-            <span className="tw2-kicker">{t('landing.gallery.kicker')}</span>
-            <h2 className="tw2-h2">{t('landing.gallery.title')}</h2>
-          </div>
-          <p className="tw2-lead">{t('landing.gallery.sub')}</p>
-        </div>
-        <div className="tw2-features" style={{ marginTop: 20 }}>
-          {PHOTOS.map((p) => (
-            <figure key={p.src} className="tw2-card" style={{ margin: 0, padding: 0, overflow: 'hidden' }}>
-              <img src={p.src} alt="" loading="lazy" width="760" height="507" style={{ width: '100%', height: 170, objectFit: 'cover', display: 'block' }} />
-              <figcaption style={{ padding: '12px 14px 16px' }}>
-                <span className="tw2-mono" style={{ color: '#7f5539' }}>{t(p.chip as TKey)}</span>
-                <h3 style={{ marginTop: 6 }}>{t(p.label as TKey)}</h3>
-                <p>{t(p.sub as TKey)}</p>
-              </figcaption>
-            </figure>
-          ))}
-        </div>
-
-        <div className="tw2-quote">
-          <p>« {t('landing.how.sub')} »</p>
-          <div className="tw2-quote-side">{t('landing.features.sub')}</div>
-        </div>
-      </section>
-
-      {/* ── pricing ─────────────────────────────────────────── */}
-      <section className="tw2-section" id="pricing">
-        <div className="tw2-head">
-          <div>
-            <span className="tw2-kicker">{t('landing.eyebrow.pricing')}</span>
-            <h2 className="tw2-h2">{t('landing.eyebrow.deliverable')}</h2>
-          </div>
-          <p className="tw2-lead">{pt('Paiement unique · SasPay · accès immédiat après validation.')}</p>
-        </div>
-
-        <div className="tw2-pricing">
-          {PLANS.map((plan) => (
-            <article className="tw2-card tw2-price" key={plan.id} data-featured={plan.popular}>
-              <span className="tw2-mono" style={{ color: '#7f5539' }}>{pt(plan.popular ? 'Le plus choisi' : 'Forfait')}</span>
-              <h3 style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 20 }}>{t(plan.nameKey)}</h3>
-              <strong>
-                {money(plan.amount, lang)} <span style={{ fontSize: 13, fontWeight: 500, color: '#7f5539' }}>FCFA</span>
-              </strong>
-              <p style={{ marginTop: 0 }}>{t(plan.descKey)}</p>
-              <ul>
-                {plan.featureKeys.map((k) => (
-                  <li key={k}>{t(k)}</li>
-                ))}
-              </ul>
-              <button className={plan.popular ? 'tw2-btn' : 'tw2-ghost'} onClick={() => buy(plan.id)} disabled={paying === plan.id} style={{ marginTop: 'auto' }}>
-                {paying === plan.id ? '…' : t('nav.get')}
-                {plan.popular && (
-                  <span className="tw2-btn-dot">
-                    <ArrowRight size={12} />
-                  </span>
-                )}
+            <span className="tw3-kicker">{t('camp.kicker')}</span>
+            <h2 className="tw3-h2">{t('camp.title')}</h2>
+            <p className="tw3-lead">{t('camp.lead')}</p>
+            <div className="tw3-hero-actions">
+              <button className="tw3-btn" onClick={onGetBlueprint}>
+                {t('camp.cta')}
+                <ArrowRight size={15} />
               </button>
-            </article>
-          ))}
+              <button className="tw3-ghost" onClick={onGetBlueprint}>
+                {t('camp.sample')}
+              </button>
+            </div>
+          </div>
+
+          <div className="tw3-stats">
+            {HERO_FACTS.map((f) => (
+              <div className="tw3-stat" key={f.label}>
+                <b>{f.value}</b>
+                <span>{t(f.label as TKey)}</span>
+              </div>
+            ))}
+          </div>
         </div>
-        {payError && <p style={{ marginTop: 12, color: '#ce3012', fontSize: 12.5 }}>Le paiement n’a pas pu démarrer. Réessaie dans un instant.</p>}
+      </section>
+
+      {/* ── point de départ ─────────────────────────────────── */}
+      <section className="tw3-band">
+        <div className="tw3-wrap">
+          <div className="tw3-head">
+            <div>
+              <span className="tw3-kicker">{t('camp.choose')}</span>
+              <h2 className="tw3-h2">{t('landing.eyebrow.system')}</h2>
+            </div>
+            <p className="tw3-lead">{t('camp.note')}</p>
+          </div>
+
+          <div className="tw3-starts">
+            {START_POINTS.map((s, i) => (
+              <button
+                key={s.id}
+                className="tw3-start"
+                data-on={start === i}
+                onClick={() => setStart(i)}
+                aria-pressed={start === i}
+              >
+                <span className="tw3-start-num">{s.num}</span>
+                <b>{t(s.title as TKey)}</b>
+                <small>{t(s.sub as TKey)}</small>
+              </button>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ── fonctionnalités ─────────────────────────────────── */}
+      <section className="tw3-band" id="features">
+        <div className="tw3-wrap">
+          <div className="tw3-head">
+            <div>
+              <span className="tw3-kicker">{t('landing.eyebrow.system')}</span>
+              <h2 className="tw3-h2">{t('landing.features.title')}</h2>
+            </div>
+            <p className="tw3-lead">{t('landing.features.sub')}</p>
+          </div>
+
+          <div className="tw3-grid tw3-grid--3">
+            {features.map((f) => (
+              <article className="tw3-card" key={f.title}>
+                <span className="tw3-badge">{f.icon}</span>
+                <h3>{f.title}</h3>
+                <p>{f.desc}</p>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ── comment ça marche ───────────────────────────────── */}
+      <section className="tw3-band" id="how-it-works">
+        <div className="tw3-wrap">
+          <div className="tw3-head">
+            <div>
+              <span className="tw3-kicker">{t('landing.eyebrow.how')}</span>
+              <h2 className="tw3-h2">{t('landing.how.title')}</h2>
+            </div>
+            <p className="tw3-lead">{t('landing.how.sub')}</p>
+          </div>
+
+          <div className="tw3-grid tw3-grid--3">
+            {steps.map((s) => (
+              <article className="tw3-card tw3-step" key={s.title}>
+                <img src={s.image} alt="" loading="lazy" width="760" height="507" />
+                <div className="tw3-step-body">
+                  <span className="tw3-step-num">{s.step}</span>
+                  <h3>{s.title}</h3>
+                  <p>{s.desc}</p>
+                </div>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ── aperçu : sculpture 3D du plan ───────────────────── */}
+      <section className="tw3-band" id="preview">
+        <div className="tw3-wrap tw3-preview">
+          <div>
+            <span className="tw3-kicker">{t('landing.gallery.kicker')}</span>
+            <h2 className="tw3-h2">{t('camp.title')}</h2>
+            <p className="tw3-lead">{t('landing.gallery.sub')}</p>
+            <p className="tw3-lead" style={{ fontSize: 12.5, opacity: 0.72 }}>
+              {t('camp.play')}
+            </p>
+            <div className="tw3-hero-actions">
+              <button className="tw3-btn" onClick={onGetBlueprint}>
+                {t('landing.cta.btn')}
+                <ArrowRight size={15} />
+              </button>
+            </div>
+          </div>
+
+          <div className="tw3-stage">
+            <Suspense fallback={null}>
+              <HeroScene paused={!motion} />
+            </Suspense>
+          </div>
+        </div>
+      </section>
+
+      {/* ── galerie ─────────────────────────────────────────── */}
+      <section className="tw3-band">
+        <div className="tw3-wrap">
+          <div className="tw3-grid tw3-grid--4">
+            {PHOTOS.map((p) => (
+              <figure key={p.src} className="tw3-card tw3-photo">
+                <img src={p.src} alt="" loading="lazy" width="760" height="507" />
+                <figcaption>
+                  <span className="tw3-chip">{t(p.chip as TKey)}</span>
+                  <h3>{t(p.label as TKey)}</h3>
+                  <p>{t(p.sub as TKey)}</p>
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ── tarifs ──────────────────────────────────────────── */}
+      <section className="tw3-band" id="pricing">
+        <div className="tw3-wrap">
+          <div className="tw3-head">
+            <div>
+              <span className="tw3-kicker">{t('landing.eyebrow.pricing')}</span>
+              <h2 className="tw3-h2">{t('landing.eyebrow.deliverable')}</h2>
+            </div>
+            <p className="tw3-lead">{pt('Paiement unique · SasPay · accès immédiat après validation.')}</p>
+          </div>
+
+          <div className="tw3-prices">
+            {PLANS.map((plan) => (
+              <article className="tw3-card tw3-price" key={plan.id} data-featured={plan.popular}>
+                <span className="tw3-chip">{t(plan.popular ? 'camp.popular' : 'camp.plan')}</span>
+                <h3 style={{ fontFamily: "'Bricolage Grotesque', system-ui, sans-serif", fontSize: 19 }}>
+                  {t(plan.nameKey)}
+                </h3>
+                <strong>
+                  {money(plan.amount, lang)} <span>FCFA</span>
+                </strong>
+                <p>{t(plan.descKey)}</p>
+                <ul>
+                  {plan.featureKeys.map((k) => (
+                    <li key={k}>{t(k)}</li>
+                  ))}
+                </ul>
+                <button
+                  className={plan.popular ? 'tw3-btn tw3-btn--gold' : 'tw3-ghost'}
+                  onClick={() => buy(plan.id)}
+                  disabled={paying === plan.id}
+                  style={{ marginTop: 'auto' }}
+                >
+                  {paying === plan.id ? '…' : t('nav.get')}
+                  {plan.popular && <ArrowRight size={14} />}
+                </button>
+              </article>
+            ))}
+          </div>
+
+          {payError && (
+            <p style={{ marginTop: 14, color: '#ffb4b4', fontSize: 12.5 }}>
+              Le paiement n’a pas pu démarrer. Réessaie dans un instant.
+            </p>
+          )}
+        </div>
       </section>
 
       {/* ── faq ─────────────────────────────────────────────── */}
-      <section className="tw2-section" id="faq">
-        <div className="tw2-head">
-          <div>
-            <span className="tw2-kicker">{t('landing.eyebrow.faq')}</span>
-            <h2 className="tw2-h2">{t('landing.faq.title')}</h2>
+      <section className="tw3-band" id="faq">
+        <div className="tw3-wrap">
+          <div className="tw3-head">
+            <div>
+              <span className="tw3-kicker">{t('landing.eyebrow.faq')}</span>
+              <h2 className="tw3-h2">{t('landing.faq.title')}</h2>
+            </div>
+            <p className="tw3-lead">{t('landing.badge')}</p>
           </div>
-          <p className="tw2-lead">{t('landing.badge')}</p>
-        </div>
-        <div className="tw2-faq">
-          {faqs.map((f, i) => (
-            <details key={f.q} open={openFaq === i}>
-              <summary
-                onClick={(e) => {
-                  e.preventDefault();
-                  setOpenFaq(openFaq === i ? -1 : i);
-                }}
-              >
-                {f.q}
-              </summary>
-              <p>{f.a}</p>
-            </details>
-          ))}
+
+          <div className="tw3-faq">
+            {faqs.map((f, i) => (
+              <details key={f.q} open={openFaq === i}>
+                <summary
+                  onClick={(e) => {
+                    e.preventDefault();
+                    setOpenFaq(openFaq === i ? -1 : i);
+                  }}
+                >
+                  {f.q}
+                </summary>
+                <p>{f.a}</p>
+              </details>
+            ))}
+          </div>
         </div>
       </section>
 
-      {/* ── final ───────────────────────────────────────────── */}
-      <section className="tw2-final">
-        <h2>
-          {t('landing.final.title1')} {t('landing.final.title2')}
-        </h2>
-        <p>{t('landing.final.sub')}</p>
-        <button className="tw2-btn" onClick={onGetBlueprint}>
-          {t('landing.cta.btn')}
-          <span className="tw2-btn-dot">
-            <ArrowRight size={12} />
-          </span>
-        </button>
-        <p style={{ fontSize: 11.5, opacity: 0.66 }}>{t('landing.cta.sub')}</p>
+      {/* ── dernier appel ───────────────────────────────────── */}
+      <section className="tw3-band">
+        <div className="tw3-wrap">
+          <div className="tw3-final">
+            <h2>
+              {t('landing.final.title1')} {t('landing.final.title2')}
+            </h2>
+            <p>{t('landing.final.sub')}</p>
+            <button className="tw3-btn" onClick={onGetBlueprint}>
+              {t('landing.cta.btn')}
+              <ArrowRight size={15} />
+            </button>
+            <p style={{ fontSize: 11.5, marginBottom: 0 }}>{t('landing.cta.sub')}</p>
+          </div>
+        </div>
       </section>
 
-      <footer className="tw2-footer">
+      <footer className="tw3-footer">
         <span>© {new Date().getFullYear()} TrainWise</span>
         <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap' }}>
           <a href="#faq">{t('landing.footer.contact')}</a>
