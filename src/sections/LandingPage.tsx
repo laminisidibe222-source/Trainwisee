@@ -89,9 +89,9 @@ export const LandingPage = ({
   ];
 
   const steps = [
-    { step: '1', title: t('landing.how.s1.title'), desc: t('landing.how.s1.desc'), image: '/images/running.jpg' },
-    { step: '2', title: t('landing.how.s2.title'), desc: t('landing.how.s2.desc'), image: '/images/strength.jpg' },
-    { step: '3', title: t('landing.how.s3.title'), desc: t('landing.how.s3.desc'), image: '/images/recovery.jpg' },
+    { step: '1', title: t('landing.how.s1.title'), desc: t('landing.how.s1.desc'), image: '/images/step-1.jpg' },
+    { step: '2', title: t('landing.how.s2.title'), desc: t('landing.how.s2.desc'), image: '/images/step-2.jpg' },
+    { step: '3', title: t('landing.how.s3.title'), desc: t('landing.how.s3.desc'), image: '/images/step-3.jpg' },
   ];
 
   const faqs = [
