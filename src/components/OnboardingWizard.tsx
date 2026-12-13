@@ -21,11 +21,11 @@ const DIETS = ['standard', 'vegetarian', 'vegan', 'keto', 'paleo'] as const;
 const BUDGETS = ['low', 'medium', 'high'] as const;
 
 const fieldBase =
-  'h-10 rounded-xl border border-slate-600/40 bg-slate-900/30 px-4 text-sm text-slate-100 outline-none transition-colors focus:border-lime-500 focus:ring-2 focus:ring-lime-500/20';
+  'h-11 rounded-xl border border-[rgba(38,33,28,0.14)] bg-[#f6efe2] px-4 text-sm text-[#26211c] outline-none transition-colors focus:border-[#5f7a58] focus:ring-2 focus:ring-[rgba(95,122,88,0.18)]';
 
 const Row = ({ label, children }: { label: string; children: React.ReactNode }) => (
   <div className="grid items-center gap-2 sm:grid-cols-[180px_1fr] sm:gap-4">
-    <label className="text-[11px] font-medium text-slate-300">{label}</label>
+    <label className="text-[11px] font-semibold text-[#6b6155]">{label}</label>
     <div className="min-w-0">{children}</div>
   </div>
 );
@@ -96,16 +96,16 @@ export const OnboardingWizard = ({
           <div className="mb-6 flex items-center justify-between">
             <LanguageToggle />
             {onCancel && (
-              <button onClick={onCancel} className="text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-500 hover:text-lime-400">
+              <button onClick={onCancel} className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#6b6155] hover:text-[#5f7a58]">
                 {t('wizard.cancel')}
               </button>
             )}
           </div>
         )}
 
-        <div className="rounded-2xl bg-slate-900/50 backdrop-filter blurxl px-6 pb-8 pt-8 max-w-none">
+        <div className="rounded-[26px] border border-[rgba(38,33,28,0.08)] bg-[#fffdf8] px-5 pb-7 pt-7 shadow-[0_24px_60px_-44px_rgba(64,52,38,0.5)] max-w-none sm:px-6 sm:pb-8 sm:pt-8">
           <div className="flex items-center justify-between gap-3 sm:justify-center">
-            <h1 className="text-center text-sm font-semibold text-slate-300 sm:text-base">{t('wizard.title')}</h1>
+            <h1 className="text-center text-sm font-bold text-[#26211c] sm:text-base">{t('wizard.title')}</h1>
             <span className="hidden sm:inline text-[9px] font-semibold uppercase tracking-[0.1em] text-slate-500 sm:hidden">
               {t('wizard.stepShort', { n: step })}
             </span>
@@ -123,7 +123,7 @@ export const OnboardingWizard = ({
                     <span
                       aria-hidden
                       className="absolute right-1/2 top-[16px] h-[2px] w-full"
-                      style={{ background: done || active ? '#f5b455' : 'rgba(255,255,255,0.2)' }}
+                      style={{ background: done || active ? '#c47352' : 'rgba(38,33,28,0.12)' }}
                     />
                   )}
                   <span
@@ -131,10 +131,10 @@ export const OnboardingWizard = ({
                     className="relative grid h-[36px] w-[36px] place-items-center rounded-full text-[13px] font-bold"
                     style={
                       done
-                        ? { background: '#f5b455', color: '#20143a' }
+                        ? { background: '#c47352', color: '#fff9f2' }
                         : active
-                          ? { background: 'rgba(255,255,255,0.8)', color: '#f5b455', boxShadow: 'inset 0 0 0 3px #f5b455' }
-                          : { background: 'rgba(255,255,255,0.4)', color: '#a7b2ad', boxShadow: 'inset 0 0 0 1px rgba(255,255,255,0.2)' }
+                          ? { background: '#fdf1e9', color: '#c47352', boxShadow: 'inset 0 0 0 2.5px #c47352' }
+                          : { background: '#f3ece0', color: '#9c9083', boxShadow: 'inset 0 0 0 1px rgba(38,33,28,0.1)' }
                     }
                   >
                     {done ? '✓' : n}
@@ -151,8 +151,8 @@ export const OnboardingWizard = ({
 
           {/* section header */}
           <div className="mt-8 border-b border-slate-700/50 pb-4">
-            <p className="text-[11px] font-bold uppercase tracking-[0.1em] text-slate-400">{t(current.section)}</p>
-            <p className="mt-1 text-[10.5px] text-slate-500">{t(current.help)}</p>
+            <p className="text-[11px] font-bold uppercase tracking-[0.1em] text-[#c47352]">{t(current.section)}</p>
+            <p className="mt-1 text-[11px] text-[#6b6155]">{t(current.help)}</p>
           </div>
 
           <AnimatePresence mode="wait">
@@ -286,8 +286,8 @@ export const OnboardingWizard = ({
                             className="rounded-full border px-3.5 py-1.5 text-[11px] font-semibold capitalize transition-colors"
                             style={
                               on
-                                ? { borderColor: '#f5b455', background: 'rgba(245,180,85,0.16)', color: '#f5b455' }
-                                : { borderColor: 'rgba(255,255,255,0.3)', color: 'rgba(255,255,255,0.5)' }
+                                ? { borderColor: '#c47352', background: 'rgba(230,162,132,0.2)', color: '#a95a3c' }
+                                : { borderColor: 'rgba(38,33,28,0.14)', color: '#6b6155' }
                             }
                           >
                             {t(`wizard.eq.${eq}` as TKey)}
@@ -309,8 +309,8 @@ export const OnboardingWizard = ({
                             className="rounded-full border px-3.5 py-1.5 text-[11px] font-semibold transition-colors"
                             style={
                               on
-                                ? { borderColor: '#ff6b8a', background: 'rgba(255,107,138,0.18)', color: '#ff6b8a' }
-                                : { borderColor: 'rgba(255,255,255,0.3)', color: 'rgba(255,255,255,0.5)' }
+                                ? { borderColor: '#c47352', background: 'rgba(196,115,82,0.16)', color: '#a95a3c' }
+                                : { borderColor: 'rgba(38,33,28,0.14)', color: '#6b6155' }
                             }
                           >
                             {t(`wizard.inj.${area}` as TKey)}
@@ -318,7 +318,7 @@ export const OnboardingWizard = ({
                         );
                       })}
                     </div>
-                    <p className="mt-1.5 text-[10px] text-slate-500">{t('wizard.injuries.optional')}</p>
+                    <p className="mt-1.5 text-[10.5px] text-[#9c9083]">{t('wizard.injuries.optional')}</p>
                   </Row>
                 </>
               )}
@@ -370,7 +370,7 @@ export const OnboardingWizard = ({
             {step > 1 ? (
               <button
                 onClick={() => setStep(step - 1)}
-                className="inline-flex items-center gap-1.5 text-[11px] font-medium text-lime-400"
+                className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#5f7a58]"
               >
                 <ChevronLeft size={14} /> {t('wizard.back')}
               </button>
@@ -380,7 +380,7 @@ export const OnboardingWizard = ({
             <button
               onClick={handleNext}
               className="inline-flex items-center gap-1.5 rounded-full px-5 py-2.5 text-[12px] font-bold text-slate-950 transition-opacity hover:opacity-90"
-              style={{ background: '#f5b455' }}
+              style={{ background: '#26211c', color: '#fbf6ee' }}
             >
               {step === 5 ? t('wizard.generate') : t('wizard.continue')} <ChevronRight size={14} />
             </button>

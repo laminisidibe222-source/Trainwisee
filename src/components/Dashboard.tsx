@@ -38,9 +38,9 @@ const Card = ({
   <section
     className={`rounded-2xl p-4 sm:p-5 ${className}`}
     style={{
-      background: 'rgba(255, 252, 240, 0.08)',
-      border: '1px solid rgba(255, 252, 240, 0.18)',
-      backdropFilter: 'blur(8px)',
+      background: '#fffdf8',
+      border: '1px solid rgba(38, 33, 28, 0.1)',
+      boxShadow: '0 2px 10px -4px rgba(64,52,38,0.10)',
     }}
   >
     {children}
@@ -168,14 +168,14 @@ export const Dashboard = ({
             <button
               onClick={load}
               aria-label={t('dash.refresh')}
-              className="grid h-9 w-9 place-items-center rounded-full border border-slate-600/30 bg-slate-900/30 text-slate-400 hover:text-lime-400"
+              className="grid h-9 w-9 place-items-center rounded-full border border-[rgba(38,33,28,0.12)] bg-[#fffdf8] text-[#6b6155] hover:text-[#5f7a58]"
             >
               <RefreshCw size={14} className={loading ? 'animate-spin' : ''} />
             </button>
             <button
               onClick={onNew}
               className="inline-flex items-center gap-1.5 rounded-full px-4 py-2.5 text-[12px] font-bold text-slate-950"
-              style={{ background: '#f5b455' }}
+              style={{ background: '#26211c', color: '#fbf6ee' }}
             >
               <Plus size={14} /> {t('nav.newPlan')}
             </button>
@@ -183,21 +183,21 @@ export const Dashboard = ({
         </div>
 
         {error && (
-          <div className="mt-4 rounded-xl border border-amber-500/30 bg-amber-900/10 p-3 text-[12px] text-amber-400">
+          <div className="mt-4 rounded-xl border border-[#e6c7b6] bg-[#fbeee6] p-3 text-[12px] text-[#8a5a2b]">
             <p className="font-semibold">{t('dash.errorTitle')}</p>
-            <p className="mt-0.5 text-amber-400/80">{tError(error.raw ?? '')}</p>
+            <p className="mt-0.5 text-[#8a5a2b]">{tError(error.raw ?? '')}</p>
           </div>
         )}
 
         {loading && (
           <div className="mt-4 space-y-3">
             <div className="grid gap-3 lg:grid-cols-[1.45fr_1fr]">
-              <div className="h-[190px] animate-pulse rounded-2xl bg-slate-800/50" />
-              <div className="h-[190px] animate-pulse rounded-2xl bg-slate-800/30" />
+              <div className="h-[190px] animate-pulse rounded-2xl bg-[#efe6d6]" />
+              <div className="h-[190px] animate-pulse rounded-2xl bg-[#f3ece0]" />
             </div>
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
               {[0, 1, 2, 3].map((i) => (
-                <div key={i} className="h-[104px] animate-pulse rounded-2xl bg-slate-800/30" />
+                <div key={i} className="h-[104px] animate-pulse rounded-2xl bg-[#f3ece0]" />
               ))}
             </div>
           </div>
@@ -215,12 +215,12 @@ export const Dashboard = ({
                 <button
                   onClick={onNew}
                   className="mt-4 inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-[12.5px] font-bold text-slate-950"
-                  style={{ background: '#f5b455' }}
+                  style={{ background: '#26211c', color: '#fbf6ee' }}
                 >
                   <Sparkles size={14} /> {t('landing.hero.cta')}
                 </button>
               </div>
-              <div className="relative hidden overflow-hidden sm:block" style={{ background: 'radial-gradient(120% 100% at 50% 0%, #2a1f5a 0%, #1a1240 70%)' }}>
+              <div className="relative hidden overflow-hidden sm:block" style={{ background: 'radial-gradient(120% 100% at 50% 0%, #f6efe2 0%, #efe6d6 70%)' }}>
                 <svg className="absolute inset-0 h-full w-full opacity-20" viewBox="0 0 200 200" aria-hidden>
                   <circle cx="100" cy="100" r="66" fill="none" stroke="#ffd98a" strokeOpacity="0.3" />
                   <circle cx="100" cy="100" r="44" fill="none" stroke="#ffd98a" strokeOpacity="0.2" />
@@ -282,7 +282,7 @@ export const Dashboard = ({
                 <Card key={label} className="!p-4">
                   <div className="flex items-start justify-between">
                     <Label>{label}</Label>
-                    <span className="grid h-8 w-8 place-items-center rounded-lg" style={{ background: 'rgba(255,255,255,0.1)', color: '#f5b455' }}>
+                    <span className="grid h-8 w-8 place-items-center rounded-lg" style={{ background: 'rgba(168,195,160,0.22)', color: '#5f7a58' }}>
                       <Icon size={15} />
                     </span>
                   </div>
@@ -300,7 +300,7 @@ export const Dashboard = ({
               <Card className="!p-0">
                 <div className="flex items-center justify-between px-4 pb-2 pt-4 sm:px-5">
                   <h2 className="text-[13.5px] font-bold text-slate-100">{t('dash.recentSessions')}</h2>
-                  <button onClick={openLatest} aria-label={t('dash.openFull')} className="grid h-8 w-8 place-items-center rounded-lg bg-slate-800/40 text-lime-400">
+                  <button onClick={openLatest} aria-label={t('dash.openFull')} className="grid h-8 w-8 place-items-center rounded-lg bg-[#f3ece0] text-[#5f7a58]">
                     <ArrowRight size={14} />
                   </button>
                 </div>
@@ -326,7 +326,7 @@ export const Dashboard = ({
                         key={`${day.day}-${index}`}
                         className="grid grid-cols-[1fr_auto] items-center gap-2 border-t border-slate-700/30 px-4 py-2.5 sm:grid-cols-[64px_1.4fr_1fr_70px_70px_20px] sm:px-5"
                       >
-                        <span className="text-[11.5px] font-bold text-slate-100">{pt(day.day)}</span>
+                        <span className="text-[11.5px] font-bold text-[#26211c]">{pt(day.day)}</span>
                         <span className="truncate text-[11.5px] text-slate-500">{pt(day.focus)}</span>
                         <span className="col-span-2 sm:col-span-1">
                           <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[9.5px] font-bold" style={{ background: badge.bg, color: badge.color }}>
@@ -363,7 +363,7 @@ export const Dashboard = ({
                       pct: Math.round(((plan.nutritionPlan.proteinG * 4) / Math.max(1, plan.nutritionPlan.kcal)) * 100),
                     })}</p>
                   </div>
-                  <button onClick={openLatest} aria-label={t('dash.openFull')} className="grid h-8 w-8 place-items-center rounded-lg bg-slate-800/40 text-lime-400">
+                  <button onClick={openLatest} aria-label={t('dash.openFull')} className="grid h-8 w-8 place-items-center rounded-lg bg-[#f3ece0] text-[#5f7a58]">
                     <ArrowRight size={14} />
                   </button>
                 </div>
@@ -380,7 +380,7 @@ export const Dashboard = ({
                 <div className="mt-2 border-t border-slate-700/30 pt-2">
                   <button onClick={onOpenPlans} className="flex w-full items-center justify-between text-[11px] font-semibold text-lime-400">
                     <span>{activePlan ? `${t('dash.plan')} ${activePlan}` : t('dash.forfaitFree')}</span>
-                    <ArrowUpRight size={13} style={{ color: '#f5b455' }} />
+                    <ArrowUpRight size={13} style={{ color: '#5f7a58' }} />
                   </button>
                 </div>
               </Card>
@@ -409,7 +409,7 @@ export const Dashboard = ({
                             {new Date(item.createdAt).toLocaleDateString(locale, { day: '2-digit', month: 'short', year: 'numeric' })}
                           </span>
                         </span>
-                        <ChevronRight size={14} style={{ color: 'rgba(255,255,255,0.4)' }} />
+                        <ChevronRight size={14} style={{ color: 'rgba(38,33,28,0.35)' }} />
                       </button>
                     </li>
                   ))}
@@ -418,7 +418,7 @@ export const Dashboard = ({
             )}
 
             {/* forfaits — features first, then the price */}
-            <section className="rounded-2xl p-4 sm:p-5" style={{ background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.18)' }}>
+            <section className="rounded-2xl p-4 sm:p-5" style={{ background: '#fffdf8', border: '1px solid rgba(38,33,28,0.1)' }}>
               <div className="flex flex-wrap items-end justify-between gap-2">
                 <div>
                   <h2 className="text-[13.5px] font-bold text-slate-100">{t('landing.eyebrow.pricing')}</h2>
@@ -441,17 +441,17 @@ export const Dashboard = ({
                       key={p.id}
                       className="relative flex flex-col rounded-2xl p-4 transition-shadow"
                       style={{
-                        border: `1px solid ${selected || p.popular ? '#f5b455' : 'rgba(255,255,255,0.18)'}`,
-                        boxShadow: selected ? '0 20px 40px -30px rgba(251,191,118,0.4)' : undefined,
+                        border: `1.5px solid ${selected || p.popular ? '#c47352' : 'rgba(38,33,28,0.12)'}`,
+                        boxShadow: selected ? '0 24px 44px -34px rgba(196,115,82,0.55)' : undefined,
                       }}
                     >
                       {p.popular && !isCurrent && (
-                        <span className="absolute -top-2.5 left-4 rounded-full px-2 py-0.5 text-[9px] font-bold uppercase tracking-[0.1em]" style={{ background: '#20143a', color: '#f5b455' }}>
+                        <span className="absolute -top-2.5 left-4 rounded-full px-2 py-0.5 text-[9px] font-bold uppercase tracking-[0.1em]" style={{ background: '#26211c', color: '#fbf6ee' }}>
                           {t('landing.pricing.popular')}
                         </span>
                       )}
                       {isCurrent && (
-                        <span className="absolute -top-2.5 left-4 rounded-full px-2 py-0.5 text-[9px] font-bold uppercase tracking-[0.1em]" style={{ background: '#20143a', color: '#f5b455' }}>
+                        <span className="absolute -top-2.5 left-4 rounded-full px-2 py-0.5 text-[9px] font-bold uppercase tracking-[0.1em]" style={{ background: '#26211c', color: '#fbf6ee' }}>
                           {t('dash.current')}
                         </span>
                       )}
@@ -467,7 +467,7 @@ export const Dashboard = ({
                       <ul className="mt-3 flex-1 space-y-1.5">
                         {p.featureKeys.map((key) => (
                           <li key={key} className="flex items-start gap-1.5 text-[11px] leading-snug text-slate-500">
-                            <Check size={12} className="mt-0.5 shrink-0" style={{ color: '#f5b455' }} />
+                            <Check size={12} className="mt-0.5 shrink-0" style={{ color: '#5f7a58' }} />
                             {t(key)}
                           </li>
                         ))}
@@ -477,7 +477,7 @@ export const Dashboard = ({
                         onClick={() => (isCurrent ? onOpenPlans() : (setChoice(p.id), checkout(p.id)))}
                         disabled={paying || isCurrent}
                         className="mt-3 w-full rounded-lg px-3 py-2 text-[11.5px] font-bold text-slate-950 transition-colors disabled:opacity-70"
-                        style={isCurrent ? { background: 'rgba(245,180,85,0.16)', color: '#ffd98a' } : { background: '#1a123a', color: '#f5b455' }}
+                        style={isCurrent ? { background: 'rgba(168,195,160,0.24)', color: '#3f5a3a' } : { background: '#26211c', color: '#fbf6ee' }}
                       >
                         {isCurrent ? t('dash.current') : paying && selected ? t('landing.pricing.redirecting') : t('landing.pricing.pay', { price: `${p.amount} FCFA` })}
                       </button>

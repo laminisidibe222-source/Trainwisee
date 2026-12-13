@@ -214,7 +214,7 @@ export const AuthPage = ({
               <button
                 type="submit"
                 disabled={busy}
-                className="w-full py-3.5 rounded-full bg-[#B6FF3C] text-black font-bold text-sm flex items-center justify-center gap-2 hover:shadow-[0_8px_24px_rgba(101,163,13,0.35)] transition-all disabled:opacity-60 disabled:cursor-not-allowed"
+                className="w-full py-3.5 rounded-full bg-[#26211c] text-[#fbf6ee] font-bold text-sm flex items-center justify-center gap-2 hover:shadow-[0_10px_26px_-14px_rgba(38,33,28,0.7)] transition-all disabled:opacity-60 disabled:cursor-not-allowed"
               >
                 {busy ? (
                   <>

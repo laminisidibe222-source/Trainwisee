@@ -1,31 +1,31 @@
 /**
- * Account-area palette, rebuilt from the banking-dashboard reference: a floating
- * white app frame on a cool grey canvas, deep-green actions, lime highlights and
- * a single neutral ink. Legacy keys stay so the chart components keep compiling.
+ * Account-area palette — now the same « bloom » soil as the landing:
+ * warm paper, clay + sage accents, one soft ink. The legacy keys stay so
+ * every chart component keeps compiling without a rewrite.
  */
 export const C = {
-  canvas: '#191130',
-  canvasDeep: '#120d22',
-  panel: '#2c2148',
-  panelDeep: '#221a39',
-  ink: '#fff6e8',
-  muted: 'rgba(255, 246, 232, 0.55)',
-  green: '#f5b455',
-  greenDark: '#d99a3f',
-  mint: 'rgba(245, 180, 85, 0.14)',
-  limeAccent: '#d4579c',
+  canvas: '#fbf6ee',
+  canvasDeep: '#f6efe2',
+  panel: '#26211c',
+  panelDeep: '#1c1813',
+  ink: '#26211c',
+  muted: 'rgba(38, 33, 28, 0.58)',
+  green: '#a8c3a0',
+  greenDark: '#8fae86',
+  mint: 'rgba(168, 195, 160, 0.22)',
+  limeAccent: '#e6a284',
   // Legacy aliases
-  blue: '#f5b455',
-  blueDark: '#d99a3f',
-  paleBlue: 'rgba(245, 180, 85, 0.12)',
-  amber: '#ffd98a',
-  red: '#ff7a90',
-  line: 'rgba(255, 246, 232, 0.12)',
-  lime: '#ffd98a',
-  limeSoft: 'rgba(255, 217, 138, 0.18)',
-  orange: '#f2955c',
-  sage: 'rgba(255, 246, 232, 0.07)',
-  mustard: '#f5b455',
-  mustardSoft: 'rgba(245, 180, 85, 0.16)',
-  teal: '#a97bff',
+  blue: '#a8c3a0',
+  blueDark: '#8fae86',
+  paleBlue: 'rgba(168, 195, 160, 0.18)',
+  amber: '#e6a284',
+  red: '#c47352',
+  line: 'rgba(38, 33, 28, 0.1)',
+  lime: '#5f7a58',
+  limeSoft: 'rgba(95, 122, 88, 0.14)',
+  orange: '#e6a284',
+  sage: 'rgba(168, 195, 160, 0.16)',
+  mustard: '#c47352',
+  mustardSoft: 'rgba(196, 115, 82, 0.14)',
+  teal: '#6f8ea8',
 } as const;

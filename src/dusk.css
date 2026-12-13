@@ -1,39 +1,57 @@
 /* ═══════════════════════════════════════════════════════════════
-   TrainWise — thème « crépuscule » revamp pour l'espace connecté
+   TrainWise — thème « bloom » pour l'espace connecté
    (auth, dashboard, plans, wizard, blueprint).
-   Tout est porté par `html.dusk`, posé par App.tsx dès qu'on quitte la
-   landing. La landing garde ses propres classes .tw3 : rien ne fuit.
+
+   Même sol que la landing : papier chaud, encre douce, accents
+   sauge / argile. Le sélecteur reste `html.dusk` (posé par App.tsx)
+   pour ne rien casser dans le routeur ; seul le rendu change : plus
+   de fond sombre, on éclaire l'app et on garde la cohérence.
    ═══════════════════════════════════════════════════════════════ */
 
 html.dusk {
-  color-scheme: dark;
+  color-scheme: light;
+
+  /* palette partagée */
+  --paper: #fbf6ee;
+  --paper-2: #f6efe2;
+  --card: #fffdf8;
+  --ink: #26211c;
+  --ink-soft: #6b6155;
+  --ink-faint: #9c9083;
+  --sage: #a8c3a0;
+  --sage-deep: #5f7a58;
+  --clay: #e6a284;
+  --clay-deep: #c47352;
+  --line: rgba(38, 33, 28, 0.1);
+  --line-strong: rgba(38, 33, 28, 0.18);
 }
 
 html.dusk body {
   background:
-    radial-gradient(120% 90% at 10% 0%, #2c1e55 0%, rgba(44, 30, 85, 0) 58%),
-    radial-gradient(90% 80% at 90% 0%, #5a3a6b 0%, rgba(90, 58, 107, 0) 60%),
-    linear-gradient(180deg, #1a1235 0%, #140e2a 55%, #100c22 100%);
+    radial-gradient(90% 70% at 8% 0%, rgba(201, 184, 218, 0.28) 0%, rgba(201, 184, 218, 0) 55%),
+    radial-gradient(80% 60% at 96% 4%, rgba(230, 162, 132, 0.22) 0%, rgba(230, 162, 132, 0) 55%),
+    var(--paper);
   background-attachment: fixed;
-  color: #fffcf0;
+  color: var(--ink);
 }
 
+/* ── surfaces ─────────────────────────────────────────────────── */
 html.dusk .bg-white,
 html.dusk .glass-card,
 html.dusk .glass-panel {
-  background-color: rgba(38, 30, 78, 0.94);
-  border-color: rgba(255, 252, 240, 0.14);
-  color: #fffcf0;
+  background-color: var(--card);
+  border-color: var(--line);
+  color: var(--ink);
 }
 
 html.dusk .glass-card {
-  box-shadow: 0 24px 56px -44px rgba(0, 0, 0, 0.95);
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  box-shadow: 0 18px 40px -30px rgba(64, 52, 38, 0.45);
+  border: 1px solid var(--line);
 }
 
 html.dusk .glass-card:hover {
-  border-color: rgba(251, 191, 118, 0.48);
-  box-shadow: 0 20px 48px -38px rgba(251, 191, 118, 0.5);
+  border-color: rgba(196, 115, 82, 0.4);
+  box-shadow: 0 24px 48px -32px rgba(196, 115, 82, 0.4);
   transform: translateY(-2px);
   transition: box-shadow 0.2s ease, transform 0.2s ease;
 }
@@ -41,148 +59,156 @@ html.dusk .glass-card:hover {
 html.dusk .bg-slate-50,
 html.dusk .bg-slate-100,
 html.dusk .bg-slate-200 {
-  background-color: rgba(255, 252, 240, 0.07);
+  background-color: var(--paper-2);
 }
 
 html.dusk .bg-slate-800,
 html.dusk .bg-slate-900,
 html.dusk .bg-black {
-  background-color: #2c2256;
+  background-color: var(--card);
 }
 
-/* bouton principal : noir + texte blanc → or + encre */
-html.dusp .bg-black.text-white,
-html.dusk .bg-slate-900.text-white {
-  background-image: linear-gradient(135deg, #ffd98a 0%, #f5b455 100%);
-  background-color: #f5b455;
-  color: #241503;
+/* boutons sombres → encre douce */
+html.dusk .bg-slate-900.text-white,
+html.dusk .bg-black.text-white {
+  background-image: none;
+  background-color: var(--ink);
+  color: var(--paper);
 }
 
-/* gold accents */
+/* accents sauge / argile */
 html.dusk .bg-lime-600,
 html.dusk .bg-lime-500 {
-  background-color: #f5b455;
-  color: #241503;
+  background-color: var(--sage);
+  color: var(--ink);
 }
 
 html.dusk .bg-lime-100,
 html.dusk .bg-lime-50 {
-  background-color: rgba(245, 180, 85, 0.18);
+  background-color: rgba(168, 195, 160, 0.2);
 }
 
 /* ── texte ────────────────────────────────────────────────────── */
 html.dusk .text-slate-900,
 html.dusk .text-slate-800,
-html.dusk .text-black {
-  color: #fffcf0;
+html.dusk .text-black,
+html.dusk .text-slate-100,
+html.dusk .text-slate-200,
+html.dusk .text-slate-300 {
+  color: var(--ink);
 }
 
 html.dusk .text-slate-700,
 html.dusk .text-slate-600 {
-  color: rgba(255, 252, 240, 0.82);
+  color: #4f473d;
 }
 
-html.dusk .text-slate-500 {
-  color: rgba(255, 252, 240, 0.72);
+html.dusk .text-slate-500,
+html.dusk .text-slate-400 {
+  color: var(--ink-soft);
 }
 
-html.dusk .text-slate-400,
-html.dusk .text-slate-300 {
-  color: rgba(255, 252, 240, 0.62);
-}
-
-/* rose / amber semantic tokens - keep meaning, boost contrast */
+/* sémantique : on garde le sens, on baisse la saturation */
 html.dusk .text-red-600,
 html.dusk .text-red-700,
 html.dusk .text-rose-600,
 html.dusk .text-rose-700 {
-  color: #ff9aa9;
+  color: var(--clay-deep);
 }
 
 html.dusk .bg-red-50,
 html.dusk .bg-red-100,
 html.dusk .bg-rose-50 {
-  background-color: rgba(255, 122, 144, 0.16);
+  background-color: rgba(196, 115, 82, 0.12);
 }
 
 html.dusk .text-amber-900,
-html.dusk .text-amber-700 {
-  color: #ffd98a;
+html.dusk .text-amber-700,
+html.dusk .text-amber-400 {
+  color: #8a5a2b;
 }
 
 html.dusk .bg-amber-50,
 html.dusk .bg-amber-100 {
-  background-color: rgba(245, 180, 85, 0.18);
+  background-color: rgba(230, 162, 132, 0.16);
+}
+
+html.dusk .text-lime-400,
+html.dusk .text-lime-500,
+html.dusk .text-lime-600 {
+  color: var(--sage-deep);
 }
 
 /* ── bordures, anneaux, séparateurs ───────────────────────────── */
 html.dusk .border-slate-100,
 html.dusk .border-slate-200,
 html.dusk .border-slate-300,
+html.dusk .border-slate-700\/30,
 html.dusk .border-white,
 html.dusk .border-black {
-  border-color: rgba(255, 252, 240, 0.16);
+  border-color: var(--line);
 }
 
 html.dusk .border-red-200,
 html.dusk .border-rose-200,
-html.dusk .border-amber-200 {
-  border-color: rgba(255, 154, 169, 0.32);
+html.dusk .border-amber-200,
+html.dusk .border-amber-500\/30 {
+  border-color: rgba(196, 115, 82, 0.32);
 }
 
 html.dusk .border-lime-600,
 html.dusk .border-lime-500 {
-  border-color: rgba(245, 180, 85, 0.6);
+  border-color: rgba(95, 122, 88, 0.5);
 }
 
 html.dusk .ring-lime-600,
 html.dusk .ring-slate-900,
 html.dusk .ring-black {
-  --tw-ring-color: rgba(245, 180, 85, 0.6);
+  --tw-ring-color: rgba(95, 122, 88, 0.5);
 }
 
 html.dusk .ring-slate-200,
 html.dusk .ring-white {
-  --tw-ring-color: rgba(255, 252, 240, 0.2);
+  --tw-ring-color: var(--line-strong);
 }
 
-html.dusk .divide-slate-200 > :not([hidden]) ~ :not([hidden]) {
-  border-color: rgba(255, 252, 240, 0.12);
+html.dusk .divide-slate-200 > :not([hidden]) ~ :not([hidden]),
+html.dusk .divide-slate-700\/30 > :not([hidden]) ~ :not([hidden]) {
+  border-color: var(--line);
 }
 
 html.dusk hr {
-  border-color: rgba(255, 252, 240, 0.12);
+  border-color: var(--line);
 }
 
 /* ── formulaires ──────────────────────────────────────────────── */
 html.dusk input,
 html.dusk select,
 html.dusk textarea {
-  background-color: rgba(255, 252, 240, 0.08);
-  border-color: rgba(255, 252, 240, 0.18);
-  color: #fffcf0;
-  font-family: 'Inter', system-ui, sans-serif;
+  background-color: var(--paper-2);
+  border-color: var(--line-strong);
+  color: var(--ink);
+  font-family: 'Manrope', system-ui, sans-serif;
 }
 
 html.dusk input::placeholder,
 html.dusk textarea::placeholder {
-  color: rgba(255, 252, 240, 0.58);
+  color: var(--ink-faint);
 }
 
 html.dusk input:focus,
 html.dusk select:focus,
 html.dusk textarea:focus {
-  border-color: rgba(251, 191, 118, 0.8);
-  outline-color: rgba(251, 191, 118, 0.7);
-  box-shadow: 0 0 0 3px rgba(251, 191, 118, 0.15);
+  border-color: rgba(196, 115, 82, 0.7);
+  outline-color: rgba(196, 115, 82, 0.5);
+  box-shadow: 0 0 0 3px rgba(196, 115, 82, 0.12);
 }
 
 html.dusk select option {
-  background-color: #2a1a4f;
-  color: #fffcf0;
+  background-color: var(--card);
+  color: var(--ink);
 }
 
-/* champs de recherche avec icône : le fond sombre suffit */
 html.dusk .bg-white.rounded-full input {
   background-color: transparent;
 }
@@ -192,46 +218,46 @@ html.dusk .shadow-xl,
 html.dusk .shadow-2xl,
 html.dusk .shadow-lg,
 html.dusk .shadow-md {
-  box-shadow: 0 32px 64px -48px rgba(0, 0, 0, 0.96);
+  box-shadow: 0 24px 60px -40px rgba(64, 52, 38, 0.4);
 }
 
 html.dusk ::-webkit-scrollbar-track {
-  background: #1a123a;
+  background: var(--paper-2);
 }
 
 html.dusk ::-webkit-scrollbar-thumb {
-  background: #3c2d6a;
+  background: #d9cdb9;
 }
 
 html.dusk ::-webkit-scrollbar-thumb:hover {
-  background: #503d88;
+  background: #c7b8a0;
 }
 
-/* aurora / gradient text */
+/* dégradés de texte */
 html.dusk .aurora,
 html.dusk .text-gradient {
-  color: #fffcf0;
+  color: var(--ink);
 }
 
 html.dusk .text-gradient {
-  background: linear-gradient(135deg, #fffcf0 0%, #c5aae8 100%);
+  background: linear-gradient(135deg, var(--ink) 0%, var(--clay-deep) 100%);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
 }
 
-/* le halo d'auth devient or/rose */
+/* halo d'auth → aubépine / argile */
 html.dusk .tw-aurora {
-  background: radial-gradient(60% 60% at 50% 0%, rgba(251, 191, 118, 0.28) 0%, rgba(230, 117, 173, 0.16) 45%, rgba(21, 15, 40, 0) 100%);
+  background: radial-gradient(60% 60% at 50% 0%, rgba(168, 195, 160, 0.32) 0%, rgba(230, 162, 132, 0.18) 45%, rgba(251, 246, 238, 0) 100%);
 }
 
 /* tableaux */
 html.dusk table thead {
-  background-color: rgba(255, 252, 240, 0.05);
+  background-color: var(--paper-2);
 }
 
 html.dusk table tbody tr:hover {
-  background-color: rgba(255, 252, 240, 0.05);
+  background-color: rgba(168, 195, 160, 0.12);
 }
 
 /* couleurs codées en dur dans les composants (classes arbitraires) */
@@ -239,7 +265,7 @@ html.dusk .text-\[\#8A9299\],
 html.dusk .text-\[\#94A29C\],
 html.dusk .text-\[\#A7B2AD\],
 html.dusk .text-\[\#B6C0BB\] {
-  color: rgba(255, 252, 240, 0.62);
+  color: var(--ink-soft);
 }
 
 html.dusk .text-\[\#5E6B66\],
@@ -247,22 +273,22 @@ html.dusk .text-\[\#6B7A74\],
 html.dusk .text-\[\#6E7A6B\],
 html.dusk .text-\[\#6B7F78\],
 html.dusk .text-\[\#3E4A52\] {
-  color: rgba(255, 252, 240, 0.74);
+  color: var(--ink-soft);
 }
 
 html.dusk .text-\[\#20302B\],
 html.dusk .text-\[\#23352F\],
 html.dusk .text-\[\#1B241C\],
 html.dusk .text-\[\#2F4A42\] {
-  color: #fffcf0;
+  color: var(--ink);
 }
 
 html.dusk .text-\[\#2952FF\] {
-  color: #ffd98a;
+  color: var(--clay-deep);
 }
 
 html.dusk .text-\[\#E9B93B\] {
-  color: #ffd98a;
+  color: var(--clay-deep);
 }
 
 /* backgrounds codés en dur */
@@ -271,51 +297,51 @@ html.dusk .bg-\[\#F3F5F3\],
 html.dusk .bg-\[\#EAEEEC\],
 html.dusk .bg-\[\#FAFBF8\],
 html.dusk .bg-\[\#EDF2EE\] {
-  background-color: rgba(255, 252, 240, 0.07);
+  background-color: var(--paper-2);
 }
 
 html.dusk .bg-\[\#EEF2FF\] {
-  background-color: rgba(255, 252, 240, 0.1);
+  background-color: rgba(169, 196, 217, 0.24);
 }
 
 html.dusk .bg-\[\#B6FF3C\] {
-  background-image: linear-gradient(135deg, #ffd98a, #f5b455);
-  background-color: #f5b455;
-  color: #241503;
+  background-image: none;
+  background-color: var(--sage);
+  color: var(--ink);
 }
 
 html.dusk .bg-\[\#E9B93B\] {
-  background-color: #f5b455;
-  color: #241503;
+  background-color: var(--clay);
+  color: var(--ink);
 }
 
 /* bordures codées en dur */
 html.dusk .border-\[\#EAEEEC\],
 html.dusk .border-\[\#3E5A52\] {
-  border-color: rgba(255, 252, 240, 0.18);
+  border-color: var(--line);
 }
 
 html.dusk .bg-\[\#E7F0EC\]\/85 {
-  background-color: rgba(21, 15, 40, 0.85);
+  background-color: rgba(251, 246, 238, 0.9);
 }
 
-/* contenu secondaire : on remonte d'un cran pour rester lisible */
+/* contenu secondaire : un peu plus d'air dans les petites capitales */
 html.dusk .text-\[10px\].uppercase,
 html.dusk .text-\[10\.5px\].uppercase,
 html.dusk .text-\[11px\].uppercase {
   letter-spacing: 0.12em;
 }
 
-/* marque : TRAIN passe en crème sur les surfaces sombres */
+/* marque : encre + sauge sur les surfaces claires */
 html.dusk .tw-logo__train {
-  color: #fffcf0;
+  color: var(--ink);
 }
 
 html.dusk .tw-logo__wise {
-  color: #f5b455;
+  color: var(--sage-deep);
 }
 
-/* surfaces blanches posées en style inline dans les composants existants */
+/* surfaces blanches posées en style inline dans les composants */
 html.dusk [style*="#F7FAF8"],
 html.dusk [style*="#F3F7F5"],
 html.dusk [style*="#F3F5F3"],
@@ -323,8 +349,8 @@ html.dusk [style*="#EAEEEC"],
 html.dusk [style*="#FFFFFF"],
 html.dusk [style*="#ffffff"],
 html.dusk [style*="#F9FBF8"] {
-  background-color: rgba(255, 252, 240, 0.08) !important;
-  border-color: rgba(255, 252, 240, 0.14) !important;
+  background-color: var(--card) !important;
+  border-color: var(--line) !important;
 }
 
 /* React sérialise les styles inline en rgb(...) : on cible cette forme */
@@ -334,6 +360,36 @@ html.dusk [style*="rgb(243, 245, 243)"],
 html.dusk [style*="rgb(234, 238, 236)"],
 html.dusk [style*="rgb(255, 255, 255)"],
 html.dusk [style*="rgb(238, 242, 255)"] {
-  background-color: rgba(255, 252, 240, 0.08) !important;
-  border-color: rgba(255, 252, 240, 0.14) !important;
+  background-color: var(--card) !important;
+  border-color: var(--line) !important;
+}
+
+/* ── variantes d'opacité codées en dur (Tailwind /30, /6, …) ──────
+   Sans cela, un `bg-slate-900/30` resterait sombre sur le papier clair. */
+html.dusk .bg-slate-900\/30,
+html.dusk .bg-slate-900\/50,
+html.dusk .bg-slate-900\/70,
+html.dusk .bg-slate-800\/30,
+html.dusk .bg-slate-800\/40,
+html.dusk .bg-slate-800\/50 {
+  background-color: rgba(38, 33, 28, 0.035);
+}
+
+html.dusk .border-slate-600\/30,
+html.dusk .border-slate-700\/30,
+html.dusk .border-slate-700\/50,
+html.dusk .border-slate-200\/70,
+html.dusk .border-slate-900\/6,
+html.dusk .border-slate-900\/8 {
+  border-color: rgba(38, 33, 28, 0.1);
+}
+
+html.dusk .text-slate-950 {
+  color: #fbf6ee;
+}
+
+/* le bouton « Recommencer » du programme garde un vert sauge lisible */
+html.dusk .bg-lime-500 {
+  background-color: var(--sage);
+  color: var(--ink);
 }
