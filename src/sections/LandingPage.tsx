@@ -120,7 +120,7 @@ export const LandingPage = ({
       {/* ── nav ─────────────────────────────────────────────── */}
       <nav className="tw3-nav">
         <button className="tw3-brand" onClick={onHome} aria-label="TrainWise">
-          <Logo size={22} tone="light" />
+          <Logo size={22} />
         </button>
 
         <div className="tw3-navlinks">
@@ -355,7 +355,7 @@ export const LandingPage = ({
         <div className="tw3-wrap tw3-preview">
           <div>
             <span className="tw3-kicker">{t('landing.gallery.kicker')}</span>
-            <h2 className="tw3-h2">{t('camp.title')}</h2>
+            <h2 className="tw3-h2">{t('landing.gallery.title')}</h2>
             <p className="tw3-lead">{t('landing.gallery.sub')}</p>
             <p className="tw3-lead" style={{ fontSize: 12.5, opacity: 0.72 }}>
               {t('camp.play')}
@@ -409,7 +409,7 @@ export const LandingPage = ({
             {PLANS.map((plan) => (
               <article className="tw3-card tw3-price" key={plan.id} data-featured={plan.popular}>
                 <span className="tw3-chip">{t(plan.popular ? 'camp.popular' : 'camp.plan')}</span>
-                <h3 style={{ fontFamily: "'Bricolage Grotesque', system-ui, sans-serif", fontSize: 19 }}>
+                <h3 style={{ fontSize: 19 }}>
                   {t(plan.nameKey)}
                 </h3>
                 <strong>
@@ -450,7 +450,7 @@ export const LandingPage = ({
               <span className="tw3-kicker">{t('landing.eyebrow.faq')}</span>
               <h2 className="tw3-h2">{t('landing.faq.title')}</h2>
             </div>
-            <p className="tw3-lead">{t('landing.badge')}</p>
+            <p className="tw3-lead">{t('landing.faq.sub')}</p>
           </div>
 
           <div className="tw3-faq">

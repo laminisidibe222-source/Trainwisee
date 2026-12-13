@@ -20,41 +20,38 @@ import { Shell } from './dash/Shell';
 import { NextBand } from './dash/NextBand';
 import { ShareDonut } from './dash/ShareDonut';
 import { dayVolumes } from './dash/planView';
-import { C } from './dash/theme';
-import { PLANS, isPlanId, money, planAmount, type PlanId } from '../lib/plans';
+import { PLANS, isPlanId, money, type PlanId } from '../lib/plans';
 import type { Plan } from '../types/blueprint';
-
-/**
- * Signed-in home, rebuilt from the banking-dashboard reference: one white app
- * frame with a top nav, a wide "current programme" card beside a dark goal card,
- * four metric cards, then recent sessions and the macro ring.
- */
 
 type Action = 'dashboard' | 'plans' | 'new';
 
+/**
+ * Card component with crépuscule theme styling
+ */
 const Card = ({
   children,
   className = '',
-  dark = false,
 }: {
   children: React.ReactNode;
   className?: string;
-  dark?: boolean;
 }) => (
   <section
-    className={`rounded-2xl p-4 sm:p-5 ${dark ? 'text-white' : 'bg-white'} ${className}`}
-    style={
-      dark
-        ? { background: C.panel, boxShadow: '0 20px 40px -34px rgba(16,32,26,0.9)' }
-        : { boxShadow: '0 14px 30px -30px rgba(16,32,26,0.55)', border: `1px solid ${C.line}` }
-    }
+    className={`rounded-2xl p-4 sm:p-5 ${className}`}
+    style={{
+      background: 'rgba(255, 252, 240, 0.08)',
+      border: '1px solid rgba(255, 252, 240, 0.18)',
+      backdropFilter: 'blur(8px)',
+    }}
   >
     {children}
   </section>
 );
 
+/**
+ * Label component for form fields
+ */
 const Label = ({ children }: { children: React.ReactNode }) => (
-  <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#8A9299]">{children}</p>
+  <p className="text-[10px] font-medium uppercase tracking-[0.12em] text-slate-500">{children}</p>
 );
 
 export const Dashboard = ({
@@ -119,6 +116,13 @@ export const Dashboard = ({
     if (activePlan) setChoice(activePlan);
   }, [activePlan]);
 
+  useEffect(() => {
+    // Ensure body has dusk mode when on dashboard route
+    if (window) {
+      document.body.classList.add('dusk-mode');
+    }
+  }, []);
+
   const openLatest = useCallback(() => {
     if (!latest || !plan) return;
     onOpenPlan({ id: latest.id, createdAt: latest.createdAt, modelVersion: latest.modelVersion, plan });
@@ -142,7 +146,7 @@ export const Dashboard = ({
   const loading = !data && !error;
 
   return (
-    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+    <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3 }}>
       <Shell
         user={user}
         active="dashboard"
@@ -153,25 +157,25 @@ export const Dashboard = ({
         {/* greeting */}
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h1 className="font-display text-[22px] font-extrabold tracking-tight sm:text-[26px]" style={{ color: C.ink }}>
+            <h1 className="font-display text-[22px] font-extrabold tracking-tight sm:text-[26px] text-slate-100">
               {plan
                 ? t('dash.greeting1', { name: firstName }) + ' ' + t('dash.greeting2', { week: weeksIn })
                 : t('dash.greetingEmpty1', { name: firstName })}
             </h1>
-            <p className="mt-0.5 text-[12px] text-[#8A9299]">{today}</p>
+            <p className="mt-0.5 text-[12px] text-slate-500">{today}</p>
           </div>
           <div className="flex items-center gap-2">
             <button
               onClick={load}
               aria-label={t('dash.refresh')}
-              className="grid h-9 w-9 place-items-center rounded-full border border-black/[0.08] bg-white text-[#8A9299] hover:text-[#20302B]"
+              className="grid h-9 w-9 place-items-center rounded-full border border-slate-600/30 bg-slate-900/30 text-slate-400 hover:text-lime-400"
             >
               <RefreshCw size={14} className={loading ? 'animate-spin' : ''} />
             </button>
             <button
               onClick={onNew}
-              className="inline-flex items-center gap-1.5 rounded-full px-4 py-2.5 text-[12px] font-bold text-white"
-              style={{ background: C.green }}
+              className="inline-flex items-center gap-1.5 rounded-full px-4 py-2.5 text-[12px] font-bold text-slate-950"
+              style={{ background: '#f5b455' }}
             >
               <Plus size={14} /> {t('nav.newPlan')}
             </button>
@@ -179,21 +183,21 @@ export const Dashboard = ({
         </div>
 
         {error && (
-          <div className="mt-4 rounded-xl border border-rose-200 bg-rose-50 p-3 text-[12px] text-rose-700">
+          <div className="mt-4 rounded-xl border border-amber-500/30 bg-amber-900/10 p-3 text-[12px] text-amber-400">
             <p className="font-semibold">{t('dash.errorTitle')}</p>
-            <p className="mt-0.5 text-rose-600/80">{tError(error.raw ?? '')}</p>
+            <p className="mt-0.5 text-amber-400/80">{tError(error.raw ?? '')}</p>
           </div>
         )}
 
         {loading && (
           <div className="mt-4 space-y-3">
             <div className="grid gap-3 lg:grid-cols-[1.45fr_1fr]">
-              <div className="h-[190px] animate-pulse rounded-2xl bg-[#F3F5F3]" />
-              <div className="h-[190px] animate-pulse rounded-2xl bg-[#EDF2EE]" />
+              <div className="h-[190px] animate-pulse rounded-2xl bg-slate-800/50" />
+              <div className="h-[190px] animate-pulse rounded-2xl bg-slate-800/30" />
             </div>
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
               {[0, 1, 2, 3].map((i) => (
-                <div key={i} className="h-[104px] animate-pulse rounded-2xl bg-[#F3F5F3]" />
+                <div key={i} className="h-[104px] animate-pulse rounded-2xl bg-slate-800/30" />
               ))}
             </div>
           </div>
@@ -204,23 +208,23 @@ export const Dashboard = ({
             <div className="grid gap-0 sm:grid-cols-[1.25fr_1fr]">
               <div className="p-6">
                 <Label>{t('dash.greetingEmpty2')}</Label>
-                <h2 className="mt-2 font-display text-[22px] font-extrabold leading-tight" style={{ color: C.ink }}>
+                <h2 className="mt-2 font-display text-[22px] font-extrabold leading-tight text-slate-100">
                   {t('dash.subEmpty')}
                 </h2>
-                <p className="mt-2 max-w-md text-[12.5px] leading-relaxed text-[#6B7A74]">{t('landing.hero.sub')}</p>
+                <p className="mt-2 max-w-md text-[12.5px] leading-relaxed text-slate-500">{t('landing.hero.sub')}</p>
                 <button
                   onClick={onNew}
-                  className="mt-4 inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-[12.5px] font-bold text-white"
-                  style={{ background: C.green }}
+                  className="mt-4 inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-[12.5px] font-bold text-slate-950"
+                  style={{ background: '#f5b455' }}
                 >
                   <Sparkles size={14} /> {t('landing.hero.cta')}
                 </button>
               </div>
-              <div className="relative hidden overflow-hidden sm:block" style={{ background: C.panel }}>
-                <svg className="absolute inset-0 h-full w-full opacity-25" viewBox="0 0 200 200" aria-hidden>
-                  <circle cx="100" cy="100" r="66" fill="none" stroke="#B6FF3C" strokeOpacity="0.35" />
-                  <circle cx="100" cy="100" r="44" fill="none" stroke="#B6FF3C" strokeOpacity="0.2" />
-                  <circle cx="150" cy="60" r="10" fill="#B6FF3C" />
+              <div className="relative hidden overflow-hidden sm:block" style={{ background: 'radial-gradient(120% 100% at 50% 0%, #2a1f5a 0%, #1a1240 70%)' }}>
+                <svg className="absolute inset-0 h-full w-full opacity-20" viewBox="0 0 200 200" aria-hidden>
+                  <circle cx="100" cy="100" r="66" fill="none" stroke="#ffd98a" strokeOpacity="0.3" />
+                  <circle cx="100" cy="100" r="44" fill="none" stroke="#ffd98a" strokeOpacity="0.2" />
+                  <circle cx="150" cy="60" r="10" fill="#ffd98a" />
                 </svg>
               </div>
             </div>
@@ -278,15 +282,15 @@ export const Dashboard = ({
                 <Card key={label} className="!p-4">
                   <div className="flex items-start justify-between">
                     <Label>{label}</Label>
-                    <span className="grid h-8 w-8 place-items-center rounded-lg" style={{ background: index % 2 ? C.mint : '#F3F6F1', color: C.green }}>
+                    <span className="grid h-8 w-8 place-items-center rounded-lg" style={{ background: 'rgba(255,255,255,0.1)', color: '#f5b455' }}>
                       <Icon size={15} />
                     </span>
                   </div>
-                  <p className="mt-2 font-display text-[24px] font-extrabold leading-none tabular-nums" style={{ color: C.ink }}>
+                  <p className="mt-2 font-display text-[24px] font-extrabold leading-none tabular-nums text-slate-100">
                     {value}
-                    <span className="ml-1 text-[11px] font-semibold text-[#8A9299]">{unit}</span>
+                    <span className="ml-1 text-[11px] font-semibold text-slate-500">{unit}</span>
                   </p>
-                  <p className="mt-1.5 truncate text-[10.5px] text-[#8A9299]" title={sub}>{sub}</p>
+                  <p className="mt-1.5 truncate text-[10.5px] text-slate-500" title={sub}>{sub}</p>
                 </Card>
               ))}
             </div>
@@ -295,13 +299,13 @@ export const Dashboard = ({
             <div className="grid gap-3 lg:grid-cols-[1.4fr_1fr]">
               <Card className="!p-0">
                 <div className="flex items-center justify-between px-4 pb-2 pt-4 sm:px-5">
-                  <h2 className="text-[13.5px] font-bold" style={{ color: C.ink }}>{t('dash.recentSessions')}</h2>
-                  <button onClick={openLatest} aria-label={t('dash.openFull')} className="grid h-8 w-8 place-items-center rounded-lg text-white" style={{ background: C.green }}>
+                  <h2 className="text-[13.5px] font-bold text-slate-100">{t('dash.recentSessions')}</h2>
+                  <button onClick={openLatest} aria-label={t('dash.openFull')} className="grid h-8 w-8 place-items-center rounded-lg bg-slate-800/40 text-lime-400">
                     <ArrowRight size={14} />
                   </button>
                 </div>
 
-                <div className="hidden grid-cols-[64px_1.4fr_1fr_70px_70px_20px] gap-2 px-4 pb-1.5 pt-2 text-[9.5px] font-semibold uppercase tracking-[0.1em] text-[#A7B2AD] sm:grid sm:px-5">
+                <div className="hidden grid-cols-[64px_1.4fr_1fr_70px_70px_20px] gap-2 px-4 pb-1.5 pt-2 text-[9.5px] font-semibold uppercase tracking-[0.1em] text-slate-500 sm:grid sm:px-5">
                   <span>{t('dash.day')}</span>
                   <span>{t('dash.focus')}</span>
                   <span>{t('dash.badge')}</span>
@@ -313,28 +317,28 @@ export const Dashboard = ({
                 <ul>
                   {volumes.map((day, index) => {
                     const badge = index % 3 === 0
-                      ? { label: t('dash.badgePush'), bg: 'rgba(245,180,85,0.18)', color: '#ffd98a' }
+                      ? { label: t('dash.badgePush'), bg: 'rgba(245,180,85,0.16)', color: '#ffd98a' }
                       : index % 3 === 1
-                        ? { label: t('dash.badgePull'), bg: 'rgba(212,87,156,0.20)', color: '#ffb3d1' }
-                        : { label: t('dash.badgeLegs'), bg: 'rgba(169,123,255,0.22)', color: '#d9c4ff' };
+                        ? { label: t('dash.badgePull'), bg: 'rgba(212,87,156,0.18)', color: '#ffb3d1' }
+                        : { label: t('dash.badgeLegs'), bg: 'rgba(169,123,255,0.18)', color: '#c9b0ff' };
                     return (
                       <li
                         key={`${day.day}-${index}`}
-                        className="grid grid-cols-[1fr_auto] items-center gap-2 border-t border-black/[0.05] px-4 py-2.5 sm:grid-cols-[64px_1.4fr_1fr_70px_70px_20px] sm:px-5"
+                        className="grid grid-cols-[1fr_auto] items-center gap-2 border-t border-slate-700/30 px-4 py-2.5 sm:grid-cols-[64px_1.4fr_1fr_70px_70px_20px] sm:px-5"
                       >
-                        <span className="text-[11.5px] font-bold" style={{ color: C.ink }}>{pt(day.day)}</span>
-                        <span className="truncate text-[11.5px] text-[#6B7A74]">{pt(day.focus)}</span>
+                        <span className="text-[11.5px] font-bold text-slate-100">{pt(day.day)}</span>
+                        <span className="truncate text-[11.5px] text-slate-500">{pt(day.focus)}</span>
                         <span className="col-span-2 sm:col-span-1">
                           <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[9.5px] font-bold" style={{ background: badge.bg, color: badge.color }}>
                             {badge.label}
                           </span>
                         </span>
-                        <span className="hidden text-right text-[11px] tabular-nums text-[#6B7A74] sm:block">{day.total}</span>
-                        <span className="hidden text-right text-[11px] tabular-nums text-[#6B7A74] sm:block">{day.minutes}</span>
-                        <button onClick={openLatest} aria-label={t('dash.openFull')} className="hidden text-[#B6C0BB] hover:text-[#20302B] sm:block">
+                        <span className="hidden text-right text-[11px] tabular-nums text-slate-500 sm:block">{day.total}</span>
+                        <span className="hidden text-right text-[11px] tabular-nums text-slate-500 sm:block">{day.minutes}</span>
+                        <button onClick={openLatest} aria-label={t('dash.openFull')} className="hidden text-slate-500 hover:text-lime-400 sm:block">
                           <ChevronRight size={14} />
                         </button>
-                        <span className="col-span-2 flex gap-3 text-[10px] text-[#8A9299] sm:hidden">
+                        <span className="col-span-2 flex gap-3 text-[10px] text-slate-500 sm:hidden">
                           <span>{day.total} {t('dash.sets')}</span>
                           <span>{day.minutes} {t('dash.minutes')}</span>
                         </span>
@@ -345,8 +349,7 @@ export const Dashboard = ({
 
                 <button
                   onClick={openLatest}
-                  className="flex w-full items-center justify-center gap-1.5 border-t border-black/[0.05] py-2.5 text-[11.5px] font-bold"
-                  style={{ color: C.green }}
+                  className="flex w-full items-center justify-center gap-1.5 border-t border-slate-700/30 py-2.5 text-[11.5px] font-bold text-lime-400"
                 >
                   {t('dash.seeMore')} <ArrowRight size={13} />
                 </button>
@@ -355,17 +358,17 @@ export const Dashboard = ({
               <Card>
                 <div className="flex items-start justify-between">
                   <div>
-                    <h2 className="text-[13.5px] font-bold" style={{ color: C.ink }}>{t('dash.macroSplit')}</h2>
-                    <p className="mt-0.5 text-[10.5px] text-[#8A9299]">{t('dash.tile.proteinSub', {
+                    <h2 className="text-[13.5px] font-bold text-slate-100">{t('dash.macroSplit')}</h2>
+                    <p className="mt-0.5 text-[10.5px] text-slate-500">{t('dash.tile.proteinSub', {
                       pct: Math.round(((plan.nutritionPlan.proteinG * 4) / Math.max(1, plan.nutritionPlan.kcal)) * 100),
                     })}</p>
                   </div>
-                  <button onClick={openLatest} aria-label={t('dash.openFull')} className="grid h-8 w-8 place-items-center rounded-lg text-white" style={{ background: C.green }}>
+                  <button onClick={openLatest} aria-label={t('dash.openFull')} className="grid h-8 w-8 place-items-center rounded-lg bg-slate-800/40 text-lime-400">
                     <ArrowRight size={14} />
                   </button>
                 </div>
 
-                <div className="mt-2">
+                <div className="mt-2 border-t border-slate-700/30 pt-2">
                   <ShareDonut
                     proteinG={plan.nutritionPlan.proteinG}
                     carbsG={plan.nutritionPlan.carbsG}
@@ -374,10 +377,10 @@ export const Dashboard = ({
                   />
                 </div>
 
-                <div className="mt-2 border-t border-black/[0.06] pt-2">
-                  <button onClick={onOpenPlans} className="flex w-full items-center justify-between text-[11px] font-semibold" style={{ color: C.ink }}>
+                <div className="mt-2 border-t border-slate-700/30 pt-2">
+                  <button onClick={onOpenPlans} className="flex w-full items-center justify-between text-[11px] font-semibold text-lime-400">
                     <span>{activePlan ? `${t('dash.plan')} ${activePlan}` : t('dash.forfaitFree')}</span>
-                    <ArrowUpRight size={13} style={{ color: C.green }} />
+                    <ArrowUpRight size={13} style={{ color: '#f5b455' }} />
                   </button>
                 </div>
               </Card>
@@ -386,12 +389,12 @@ export const Dashboard = ({
             {data.recent.length > 0 && (
               <Card>
                 <div className="flex items-center justify-between">
-                  <h2 className="text-[13.5px] font-bold" style={{ color: C.ink }}>{t('dash.otherBlueprints')}</h2>
-                  <button onClick={onOpenPlans} className="text-[11px] font-bold" style={{ color: C.green }}>
+                  <h2 className="text-[13.5px] font-bold text-slate-100">{t('dash.otherBlueprints')}</h2>
+                  <button onClick={onOpenPlans} className="text-[11px] font-bold text-lime-400">
                     {t('dash.allPlans')}
                   </button>
                 </div>
-                <ul className="mt-2 divide-y divide-black/[0.05]">
+                <ul className="mt-2 divide-y divide-slate-700/30">
                   {data.recent.slice(0, 3).map((item) => (
                     <li key={item.id}>
                       <button
@@ -399,14 +402,14 @@ export const Dashboard = ({
                         className="flex w-full items-center justify-between gap-3 py-2 text-left"
                       >
                         <span className="min-w-0">
-                          <span className="block truncate text-[12px] font-semibold" style={{ color: C.ink }}>
+                          <span className="block truncate text-[12px] font-semibold text-slate-100">
                             {t(item.goal ? (`goal.${item.goal}` as TKey) : 'goal.none')}
                           </span>
-                          <span className="block text-[10.5px] text-[#8A9299]">
+                          <span className="block text-[10.5px] text-slate-500">
                             {new Date(item.createdAt).toLocaleDateString(locale, { day: '2-digit', month: 'short', year: 'numeric' })}
                           </span>
                         </span>
-                        <ChevronRight size={14} style={{ color: C.muted }} />
+                        <ChevronRight size={14} style={{ color: 'rgba(255,255,255,0.4)' }} />
                       </button>
                     </li>
                   ))}
@@ -415,17 +418,18 @@ export const Dashboard = ({
             )}
 
             {/* forfaits — features first, then the price */}
-            <section className="rounded-2xl p-4 sm:p-5" style={{ background: '#F7FAF8', border: `1px solid ${C.line}` }}>
+            <section className="rounded-2xl p-4 sm:p-5" style={{ background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.18)' }}>
               <div className="flex flex-wrap items-end justify-between gap-2">
                 <div>
-                  <h2 className="text-[13.5px] font-bold" style={{ color: C.ink }}>{t('landing.eyebrow.pricing')}</h2>
-                  <p className="mt-0.5 text-[11px] text-[#8A9299]">{t('landing.pricing.sub')}</p>
+                  <h2 className="text-[13.5px] font-bold text-slate-100">{t('landing.eyebrow.pricing')}</h2>
+                  <p className="mt-0.5 text-[11px] text-slate-500">{t('landing.pricing.sub')}</p>
                 </div>
                 {activePlan && (
-                  <span className="rounded-full px-2.5 py-1 text-[10px] font-bold" style={{ background: C.mint, color: C.greenDark }}>
-                    {t('dash.plan')} {activePlan}
+                  <span className="rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.08em]" style={{ background: '#f5b455', color: '#20143a' }}>
+                    {t('dash.current')}
                   </span>
                 )}
+
               </div>
 
               <div className="mt-3 grid gap-3 md:grid-cols-3">
@@ -435,35 +439,35 @@ export const Dashboard = ({
                   return (
                     <div
                       key={p.id}
-                      className="relative flex flex-col rounded-2xl bg-white p-4 transition-shadow"
+                      className="relative flex flex-col rounded-2xl p-4 transition-shadow"
                       style={{
-                        border: `1px solid ${selected || p.popular ? C.green : C.line}`,
-                        boxShadow: selected ? '0 18px 40px -32px rgba(16,32,26,0.75)' : undefined,
+                        border: `1px solid ${selected || p.popular ? '#f5b455' : 'rgba(255,255,255,0.18)'}`,
+                        boxShadow: selected ? '0 20px 40px -30px rgba(251,191,118,0.4)' : undefined,
                       }}
                     >
                       {p.popular && !isCurrent && (
-                        <span className="absolute -top-2.5 left-4 rounded-full px-2 py-0.5 text-[9px] font-bold uppercase tracking-[0.1em] text-[#241503]" style={{ background: C.green }}>
+                        <span className="absolute -top-2.5 left-4 rounded-full px-2 py-0.5 text-[9px] font-bold uppercase tracking-[0.1em]" style={{ background: '#20143a', color: '#f5b455' }}>
                           {t('landing.pricing.popular')}
                         </span>
                       )}
                       {isCurrent && (
-                        <span className="absolute -top-2.5 left-4 rounded-full px-2 py-0.5 text-[9px] font-bold uppercase tracking-[0.1em] text-[#241503]" style={{ background: C.green }}>
+                        <span className="absolute -top-2.5 left-4 rounded-full px-2 py-0.5 text-[9px] font-bold uppercase tracking-[0.1em]" style={{ background: '#20143a', color: '#f5b455' }}>
                           {t('dash.current')}
                         </span>
                       )}
 
-                      <p className="text-[12.5px] font-bold" style={{ color: C.ink }}>{t(p.nameKey)}</p>
-                      <p className="mt-0.5 text-[10.5px] leading-snug text-[#8A9299]">{t(p.descKey)}</p>
+                      <p className="text-[12.5px] font-bold text-slate-100">{t(p.nameKey)}</p>
+                      <p className="mt-0.5 text-[10.5px] leading-snug text-slate-500">{t(p.descKey)}</p>
 
-                      <p className="mt-2 font-display text-[22px] font-extrabold leading-none tabular-nums" style={{ color: C.ink }}>
-                        {money(p.amount, lang)}
-                        <span className="ml-1 text-[10px] font-semibold text-[#8A9299]">FCFA</span>
+                      <p className="mt-2 font-display text-[22px] font-extrabold leading-none tabular-nums text-slate-100">
+                        {p.amount}
+                        <span className="ml-1 text-[10px] font-semibold text-slate-500">FCFA</span>
                       </p>
 
                       <ul className="mt-3 flex-1 space-y-1.5">
                         {p.featureKeys.map((key) => (
-                          <li key={key} className="flex items-start gap-1.5 text-[11px] leading-snug text-[#5E6B66]">
-                            <Check size={12} className="mt-0.5 shrink-0" style={{ color: C.green }} />
+                          <li key={key} className="flex items-start gap-1.5 text-[11px] leading-snug text-slate-500">
+                            <Check size={12} className="mt-0.5 shrink-0" style={{ color: '#f5b455' }} />
                             {t(key)}
                           </li>
                         ))}
@@ -472,18 +476,18 @@ export const Dashboard = ({
                       <button
                         onClick={() => (isCurrent ? onOpenPlans() : (setChoice(p.id), checkout(p.id)))}
                         disabled={paying || isCurrent}
-                        className="mt-3 w-full rounded-lg px-3 py-2 text-[11.5px] font-bold text-[#241503] transition-colors disabled:opacity-70"
-                        style={isCurrent ? { background: 'rgba(245,180,85,0.16)', color: '#ffd98a' } : { background: C.green, color: '#241503' }}
+                        className="mt-3 w-full rounded-lg px-3 py-2 text-[11.5px] font-bold text-slate-950 transition-colors disabled:opacity-70"
+                        style={isCurrent ? { background: 'rgba(245,180,85,0.16)', color: '#ffd98a' } : { background: '#1a123a', color: '#f5b455' }}
                       >
-                        {isCurrent ? t('dash.current') : paying && selected ? t('landing.pricing.redirecting') : t('landing.pricing.pay', { price: `${money(p.amount, lang)} FCFA` })}
+                        {isCurrent ? t('dash.current') : paying && selected ? t('landing.pricing.redirecting') : t('landing.pricing.pay', { price: `${p.amount} FCFA` })}
                       </button>
                     </div>
                   );
                 })}
               </div>
 
-              <p className="mt-2.5 text-[10.5px] text-[#8A9299]">{t('landing.pricing.note')}</p>
-              {payError && <p className="mt-1 text-[11px] text-rose-600">{t('dash.payError')}</p>}
+              <p className="mt-2.5 text-[10.5px] text-slate-500">{t('landing.pricing.note')}</p>
+              {payError && <p className="mt-1 text-[11px] text-amber-400">{t('dash.payError')}</p>}
             </section>
           </div>
         )}
@@ -493,7 +497,3 @@ export const Dashboard = ({
 };
 
 export default Dashboard;
-
-export const unusedDashboardHelpers = {
-  Timer,
-};

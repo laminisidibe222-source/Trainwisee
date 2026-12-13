@@ -5,7 +5,6 @@ import { ChevronLeft, ChevronRight } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { LanguageToggle, useI18n, type TKey } from '../i18n';
 
-const GREEN = '#1D6A52';
 const STEPS: { label: TKey; section: TKey; help: TKey }[] = [
   { label: 'wizard.nav.profile', section: 'wizard.section.profile', help: 'wizard.help.profile' },
   { label: 'wizard.nav.body', section: 'wizard.section.body', help: 'wizard.help.body' },
@@ -22,18 +21,18 @@ const DIETS = ['standard', 'vegetarian', 'vegan', 'keto', 'paleo'] as const;
 const BUDGETS = ['low', 'medium', 'high'] as const;
 
 const fieldBase =
-  'h-9 w-full rounded-[5px] border border-[#DCDCDC] bg-white px-3 text-[13px] text-[#3E4A52] outline-none transition-colors focus:border-[#1D6A52] focus:ring-2 focus:ring-[#1D6A52]/12';
+  'h-10 rounded-xl border border-slate-600/40 bg-slate-900/30 px-4 text-sm text-slate-100 outline-none transition-colors focus:border-lime-500 focus:ring-2 focus:ring-lime-500/20';
 
 const Row = ({ label, children }: { label: string; children: React.ReactNode }) => (
-  <div className="grid items-center gap-1.5 sm:grid-cols-[190px_1fr] sm:gap-4">
-    <label className="text-[12.5px] text-[#3E4A52]">{label}</label>
+  <div className="grid items-center gap-2 sm:grid-cols-[180px_1fr] sm:gap-4">
+    <label className="text-[11px] font-medium text-slate-300">{label}</label>
     <div className="min-w-0">{children}</div>
   </div>
 );
 
 /**
- * Onboarding rebuilt from the "create your profile" reference: a white card on
- * a pale mint wash, a five-step marker, label-left rows and one green action.
+ * Onboarding wizard with crépuscule theme - five-step marker, label-left rows
+ * and gold/cream action buttons. Designed to match the TrainWise twilight aesthetic.
  */
 export const OnboardingWizard = ({
   onComplete,
@@ -75,7 +74,12 @@ export const OnboardingWizard = ({
   const handleNext = () => {
     if (step < 5) setStep(step + 1);
     else {
-      confetti({ particleCount: 90, spread: 70, origin: { y: 0.6 }, colors: ['#1D6A52', '#B6FF3C', '#84CC16'] });
+      confetti({
+        particleCount: 90,
+        spread: 70,
+        origin: { y: 0.6 },
+        colors: ['#ffd98a', '#f5b455', '#ff6b8a', '#a855f7'],
+      });
       onComplete(formData as OnboardingData);
     }
   };
@@ -84,31 +88,31 @@ export const OnboardingWizard = ({
 
   return (
     <div
-      className={`${embedded ? '' : 'min-h-screen px-4 py-10 sm:py-14'} relative flex justify-center text-[#3E4A52]`}
-      style={embedded ? undefined : { background: 'linear-gradient(150deg, #EDF6F0 0%, #F7FBF8 45%, #E4F1E9 100%)' }}
+      className={`${embedded ? '' : 'min-h-screen'} relative overflow-hidden`}
+      style={embedded ? undefined : { background: 'radial-gradient(120% 100% at 50% 0%, #2a1f5a 0%, #1a1240 70%)' }}
     >
-      <div className="w-full max-w-[760px]">
+      <div className="w-full max-w-[780px]">
         {!embedded && (
-          <div className="mb-5 flex items-center justify-between">
+          <div className="mb-6 flex items-center justify-between">
             <LanguageToggle />
             {onCancel && (
-              <button onClick={onCancel} className="text-[11.5px] font-semibold uppercase tracking-[0.14em] text-[#6B7A74] hover:text-[#1D6A52]">
+              <button onClick={onCancel} className="text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-500 hover:text-lime-400">
                 {t('wizard.cancel')}
               </button>
             )}
           </div>
         )}
 
-        <div className="rounded-[10px] bg-white px-5 pb-6 pt-6 shadow-[0_30px_70px_-50px_rgba(16,32,26,0.45)] sm:px-12 sm:pb-8 sm:pt-8">
+        <div className="rounded-2xl bg-slate-900/50 backdrop-filter blurxl px-6 pb-8 pt-8 max-w-none">
           <div className="flex items-center justify-between gap-3 sm:justify-center">
-            <h1 className="text-center text-[17px] font-semibold text-[#3E4A52]">{t('wizard.title')}</h1>
-            <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#8A9299] sm:hidden">
+            <h1 className="text-center text-sm font-semibold text-slate-300 sm:text-base">{t('wizard.title')}</h1>
+            <span className="hidden sm:inline text-[9px] font-semibold uppercase tracking-[0.1em] text-slate-500 sm:hidden">
               {t('wizard.stepShort', { n: step })}
             </span>
           </div>
 
           {/* stepper */}
-          <ol className="mt-6 flex items-start justify-between gap-1 sm:mt-7" aria-label={t('wizard.step', { n: step })}>
+          <ol className="mt-7 flex items-start justify-between gap-1 sm:mt-8" aria-label={t('wizard.step', { n: step })}>
             {STEPS.map((item, index) => {
               const n = index + 1;
               const done = n < step;
@@ -118,26 +122,25 @@ export const OnboardingWizard = ({
                   {index > 0 && (
                     <span
                       aria-hidden
-                      className="absolute right-1/2 top-[15px] h-[2px] w-full"
-                      style={{ background: done || active ? GREEN : '#E1E5E3' }}
+                      className="absolute right-1/2 top-[16px] h-[2px] w-full"
+                      style={{ background: done || active ? '#f5b455' : 'rgba(255,255,255,0.2)' }}
                     />
                   )}
                   <span
                     aria-hidden
-                    className="relative grid h-[30px] w-[30px] place-items-center rounded-full text-[12px] font-bold"
+                    className="relative grid h-[36px] w-[36px] place-items-center rounded-full text-[13px] font-bold"
                     style={
                       done
-                        ? { background: GREEN, color: '#fff' }
+                        ? { background: '#f5b455', color: '#20143a' }
                         : active
-                          ? { background: '#fff', color: GREEN, boxShadow: `inset 0 0 0 2px ${GREEN}` }
-                          : { background: '#fff', color: '#A7B2AD', boxShadow: 'inset 0 0 0 1px #DCE3E0' }
+                          ? { background: 'rgba(255,255,255,0.8)', color: '#f5b455', boxShadow: 'inset 0 0 0 3px #f5b455' }
+                          : { background: 'rgba(255,255,255,0.4)', color: '#a7b2ad', boxShadow: 'inset 0 0 0 1px rgba(255,255,255,0.2)' }
                     }
                   >
                     {done ? '✓' : n}
                   </span>
                   <span
-                    className="mt-2 max-w-[62px] text-center text-[9px] leading-[1.15] sm:max-w-[86px] sm:text-[10.5px]"
-                    style={{ color: done || active ? GREEN : '#A7B2AD' }}
+                    className="mt-3 max-w-[68px] text-center text-[9.5px] leading-[1.2] sm:max-w-[90px] sm:text-[11px]"
                   >
                     {t(item.label)}
                   </span>
@@ -147,9 +150,9 @@ export const OnboardingWizard = ({
           </ol>
 
           {/* section header */}
-          <div className="mt-8 border-b border-[#EAEEEC] pb-3">
-            <p className="text-[12px] font-bold uppercase tracking-[0.12em] text-[#3E4A52]">{t(current.section)}</p>
-            <p className="mt-1 text-[11.5px] text-[#8A9299]">{t(current.help)}</p>
+          <div className="mt-8 border-b border-slate-700/50 pb-4">
+            <p className="text-[11px] font-bold uppercase tracking-[0.1em] text-slate-400">{t(current.section)}</p>
+            <p className="mt-1 text-[10.5px] text-slate-500">{t(current.help)}</p>
           </div>
 
           <AnimatePresence mode="wait">
@@ -158,8 +161,8 @@ export const OnboardingWizard = ({
               initial={{ opacity: 0, x: 12 }}
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: -12 }}
-              transition={{ duration: 0.18 }}
-              className="mt-5 space-y-3.5"
+              transition={{ duration: 0.22 }}
+              className="mt-6 space-y-4"
             >
               {step === 1 && (
                 <>
@@ -173,6 +176,7 @@ export const OnboardingWizard = ({
                       className={fieldBase}
                     />
                   </Row>
+
                   <Row label={t('wizard.sex')}>
                     <select value={formData.sex} onChange={(e) => updateField('sex', e.target.value)} className={fieldBase}>
                       <option value="male">{t('wizard.sex.male')}</option>
@@ -180,6 +184,7 @@ export const OnboardingWizard = ({
                       <option value="other">{t('wizard.sex.other')}</option>
                     </select>
                   </Row>
+
                   <Row label={t('wizard.activity')}>
                     <select
                       value={formData.activityLevel}
@@ -278,11 +283,11 @@ export const OnboardingWizard = ({
                             type="button"
                             onClick={() => toggleList('equipment', eq)}
                             aria-pressed={on}
-                            className="rounded-full border px-3 py-1.5 text-[11.5px] font-semibold capitalize transition-colors"
+                            className="rounded-full border px-3.5 py-1.5 text-[11px] font-semibold capitalize transition-colors"
                             style={
                               on
-                                ? { borderColor: GREEN, background: 'rgba(29,106,82,0.10)', color: GREEN }
-                                : { borderColor: '#DCE3E0', color: '#6B7A74' }
+                                ? { borderColor: '#f5b455', background: 'rgba(245,180,85,0.16)', color: '#f5b455' }
+                                : { borderColor: 'rgba(255,255,255,0.3)', color: 'rgba(255,255,255,0.5)' }
                             }
                           >
                             {t(`wizard.eq.${eq}` as TKey)}
@@ -301,11 +306,11 @@ export const OnboardingWizard = ({
                             type="button"
                             onClick={() => toggleList('injuries', area)}
                             aria-pressed={on}
-                            className="rounded-full border px-3 py-1.5 text-[11.5px] font-semibold transition-colors"
+                            className="rounded-full border px-3.5 py-1.5 text-[11px] font-semibold transition-colors"
                             style={
                               on
-                                ? { borderColor: '#C98A1B', background: 'rgba(245,165,36,0.14)', color: '#8A5E12' }
-                                : { borderColor: '#DCE3E0', color: '#6B7A74' }
+                                ? { borderColor: '#ff6b8a', background: 'rgba(255,107,138,0.18)', color: '#ff6b8a' }
+                                : { borderColor: 'rgba(255,255,255,0.3)', color: 'rgba(255,255,255,0.5)' }
                             }
                           >
                             {t(`wizard.inj.${area}` as TKey)}
@@ -313,7 +318,7 @@ export const OnboardingWizard = ({
                         );
                       })}
                     </div>
-                    <p className="mt-1.5 text-[10.5px] text-[#A7B2AD]">{t('wizard.injuries.optional')}</p>
+                    <p className="mt-1.5 text-[10px] text-slate-500">{t('wizard.injuries.optional')}</p>
                   </Row>
                 </>
               )}
@@ -361,24 +366,23 @@ export const OnboardingWizard = ({
             </motion.div>
           </AnimatePresence>
 
-          <div className="mt-8 flex items-center justify-between border-t border-[#EAEEEC] pt-4">
+          <div className="mt-8 flex items-center justify-between border-t border-slate-700/30 pt-5">
             {step > 1 ? (
               <button
                 onClick={() => setStep(step - 1)}
-                className="inline-flex items-center gap-1 text-[12.5px] font-semibold"
-                style={{ color: GREEN }}
+                className="inline-flex items-center gap-1.5 text-[11px] font-medium text-lime-400"
               >
-                <ChevronLeft size={15} /> {t('wizard.back')}
+                <ChevronLeft size={14} /> {t('wizard.back')}
               </button>
             ) : (
               <span />
             )}
             <button
               onClick={handleNext}
-              className="inline-flex items-center gap-1 rounded-[5px] px-5 py-2 text-[12.5px] font-bold text-white transition-opacity hover:opacity-90"
-              style={{ background: GREEN }}
+              className="inline-flex items-center gap-1.5 rounded-full px-5 py-2.5 text-[12px] font-bold text-slate-950 transition-opacity hover:opacity-90"
+              style={{ background: '#f5b455' }}
             >
-              {step === 5 ? t('wizard.generate') : t('wizard.continue')} <ChevronRight size={15} />
+              {step === 5 ? t('wizard.generate') : t('wizard.continue')} <ChevronRight size={14} />
             </button>
           </div>
         </div>

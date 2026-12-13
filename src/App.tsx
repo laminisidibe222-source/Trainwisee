@@ -79,7 +79,14 @@ function App() {
 
   // La landing a sa propre palette ; le reste de l'app vit en crépuscule.
   useEffect(() => {
-    document.documentElement.classList.toggle('dusk', route.name !== 'landing');
+    const shouldHaveDusk = route.name !== 'landing';
+    document.documentElement.classList.toggle('dusk', shouldHaveDusk);
+    // Also update the design tokens based on theme
+    if (shouldHaveDusk) {
+      document.body.classList.add('dusk-mode');
+    } else {
+      document.body.classList.remove('dusk-mode');
+    }
   }, [route.name]);
 
   const navigate = useCallback((to: string, opts?: { replace?: boolean }) => {
