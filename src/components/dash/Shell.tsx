@@ -41,11 +41,26 @@ export const Shell = ({
 }) => {
   const { t } = useI18n();
   const [open, setOpen] = React.useState(false);
+  const [settingsOpen, setSettingsOpen] = React.useState(false);
   const drawerRef = React.useRef<HTMLElement | null>(null);
 
   React.useEffect(() => {
     if (drawerRef.current) drawerRef.current.inert = !open;
   }, [open]);
+
+  React.useEffect(() => {
+    if (!settingsOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setSettingsOpen(false);
+    };
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    window.addEventListener('keydown', onKey);
+    return () => {
+      document.body.style.overflow = previous;
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [settingsOpen]);
 
   React.useEffect(() => {
     if (!open) return;
@@ -63,6 +78,7 @@ export const Shell = ({
 
   const go = (action: Action) => {
     setOpen(false);
+    setSettingsOpen(false);
     onNavigate(action);
   };
 
@@ -234,6 +250,95 @@ export const Shell = ({
         </div>
       </div>
 
+      {/* panneau Réglages — mobile */}
+      <div
+        onClick={() => setSettingsOpen(false)}
+        aria-hidden
+        className={`fixed inset-0 z-[45] bg-[#26211c]/35 backdrop-blur-[2px] transition-opacity duration-250 lg:hidden ${
+          settingsOpen ? 'opacity-100' : 'pointer-events-none opacity-0'
+        }`}
+      />
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label={t('settings.title')}
+        aria-hidden={!settingsOpen}
+        className={`fixed inset-x-0 bottom-0 z-[46] max-h-[82vh] overflow-y-auto rounded-t-[28px] border-t border-[rgba(38,33,28,0.08)] bg-[#fffdf8] px-5 pb-[max(20px,env(safe-area-inset-bottom))] pt-3 transition-transform duration-300 ease-out lg:hidden ${
+          settingsOpen ? 'translate-y-0' : 'translate-y-full'
+        }`}
+        style={{ boxShadow: '0 -24px 60px -34px rgba(64,52,38,0.5)' }}
+      >
+        <div className="mx-auto mb-4 h-1 w-10 rounded-full bg-[rgba(38,33,28,0.14)]" />
+
+        <div className="flex items-center justify-between">
+          <h2 className="text-[15px] font-extrabold tracking-tight" style={{ color: C.ink }}>
+            {t('settings.title')}
+          </h2>
+          <button
+            onClick={() => setSettingsOpen(false)}
+            aria-label={t('nav.closeMenu')}
+            className="grid h-9 w-9 place-items-center rounded-full text-[#8b8175] hover:bg-[rgba(38,33,28,0.05)]"
+          >
+            <X size={17} />
+          </button>
+        </div>
+
+        {/* compte */}
+        <div className="mt-4 rounded-2xl border border-[rgba(38,33,28,0.07)] bg-[#f6efe2] p-3.5">
+          <p className="text-[9.5px] font-bold uppercase tracking-[0.1em] text-[#9c9083]">{t('settings.account')}</p>
+          <div className="mt-2 flex items-center gap-2.5">
+            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full text-[11.5px] font-extrabold text-[#241503]" style={{ background: C.green }}>
+              {initials}
+            </span>
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-[13px] font-bold" style={{ color: C.ink }}>{displayName}</p>
+              <p className="truncate text-[10.5px] text-[#8b8175]">{user.email}</p>
+            </div>
+          </div>
+        </div>
+
+        {/* programme */}
+        <div className="mt-2.5 rounded-2xl border border-[rgba(38,33,28,0.07)] bg-[#f6efe2] p-3.5">
+          <p className="text-[9.5px] font-bold uppercase tracking-[0.1em] text-[#9c9083]">{t('settings.plan')}</p>
+          <p className="mt-1.5 text-[13px] font-bold" style={{ color: C.ink }}>
+            {planSummary?.split ?? t('settings.none')}
+          </p>
+          {planSummary && (
+            <p className="mt-0.5 text-[10.5px] text-[#8b8175]">
+              {planSummary.kcal} kcal · {t('dash.weekOf', { n: planSummary.week })}
+            </p>
+          )}
+        </div>
+
+        {/* langue */}
+        <div className="mt-2.5 flex items-center justify-between rounded-2xl border border-[rgba(38,33,28,0.07)] bg-[#f6efe2] p-3.5">
+          <p className="text-[9.5px] font-bold uppercase tracking-[0.1em] text-[#9c9083]">{t('settings.language')}</p>
+          <LanguageToggle />
+        </div>
+
+        {/* actions */}
+        <div className="mt-3 flex flex-col gap-2">
+          <button
+            onClick={() => {
+              setSettingsOpen(false);
+              go('plans');
+            }}
+            className="w-full rounded-full border border-[rgba(38,33,28,0.12)] bg-[#fffdf8] py-3 text-[13px] font-bold text-[#26211c]"
+          >
+            {t('nav.myPlans')}
+          </button>
+          <button
+            onClick={() => {
+              setSettingsOpen(false);
+              onLogout();
+            }}
+            className="w-full rounded-full bg-[#26211c] py-3 text-[13px] font-bold text-[#fbf6ee]"
+          >
+            {t('nav.logout')}
+          </button>
+        </div>
+      </div>
+
       {/* barre d'action fixe en bas — mobile & tablette only */}
       <nav
         aria-label={t('nav.menu')}
@@ -260,11 +365,15 @@ export const Shell = ({
                   className="grid h-9 w-9 place-items-center rounded-full transition-all"
                   style={
                     on
-                      ? { background: '#26211c', color: '#fbf6ee' }
-                      : { background: 'rgba(38,33,28,0.05)', color: '#6b6155' }
+                      ? {
+                          background: 'transparent',
+                          color: '#26211c',
+                          boxShadow: 'inset 0 0 0 2px #26211c',
+                        }
+                      : { background: 'transparent', color: '#8b8175' }
                   }
                 >
-                  <Icon size={17} strokeWidth={on ? 2.4 : 1.9} />
+                  <Icon size={17} strokeWidth={on ? 2.3 : 1.8} />
                 </span>
                 <span
                   className="w-full truncate text-center text-[9px] font-semibold leading-none tracking-tight"
@@ -277,18 +386,27 @@ export const Shell = ({
           })}
 
           <button
-            onClick={onLogout}
-            aria-label={t('nav.logout')}
-            className="group flex min-w-0 flex-1 flex-col items-center gap-1 rounded-2xl px-1.5 py-1.5"
+            onClick={() => setSettingsOpen(true)}
+            aria-current={settingsOpen ? 'page' : undefined}
+            aria-label={t('nav.settings')}
+            aria-expanded={settingsOpen}
+            className="group flex min-w-0 flex-1 flex-col items-center gap-1 rounded-2xl px-1 py-1.5 transition-colors"
           >
             <span
-              className="grid h-9 w-9 place-items-center rounded-full"
-              style={{ background: 'rgba(38,33,28,0.05)', color: '#6b6155' }}
+              className="grid h-9 w-9 place-items-center rounded-full transition-all"
+              style={
+                settingsOpen
+                  ? { background: 'transparent', color: '#26211c', boxShadow: 'inset 0 0 0 2px #26211c' }
+                  : { background: 'transparent', color: '#8b8175' }
+              }
             >
-              <LogOut size={17} strokeWidth={1.9} />
+              <Settings size={17} strokeWidth={settingsOpen ? 2.3 : 1.8} />
             </span>
-            <span className="w-full truncate text-center text-[9px] font-semibold leading-none tracking-tight" style={{ color: '#9c9083' }}>
-              {t('nav.logout')}
+            <span
+              className="w-full truncate text-center text-[9px] font-semibold leading-none tracking-tight"
+              style={{ color: settingsOpen ? '#26211c' : '#9c9083' }}
+            >
+              {t('nav.settings')}
             </span>
           </button>
         </div>
