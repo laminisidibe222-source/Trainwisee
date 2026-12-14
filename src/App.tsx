@@ -8,6 +8,7 @@ import { ResetPage } from './components/ResetPage';
 import { PlansPage } from './components/PlansPage';
 import { Dashboard } from './components/Dashboard';
 import { Shell } from './components/dash/Shell';
+import { MobileTabBar } from './components/dash/MobileTabBar';
 import { Toaster, toast } from 'react-hot-toast';
 import {
   createBlueprint,
@@ -350,6 +351,17 @@ function App() {
             </button>
           </div>
         </Shell>
+      )}
+
+      {/* Barre d'onglets mobile — montée une seule fois pour toute la zone
+          compte, afin qu'elle ne disparaisse jamais pendant une navigation. */}
+      {user && ACCOUNT_ROUTES.includes(route.name) && (
+        <MobileTabBar
+          user={user}
+          active={route.name === 'plans' || route.name === 'plan' ? 'plans' : route.name === 'wizard' ? 'new' : 'dashboard'}
+          onNavigate={accountNavigate}
+          onLogout={handleLogout}
+        />
       )}
 
       {/* Signed-out visitor landing on an account URL: the guard is about to

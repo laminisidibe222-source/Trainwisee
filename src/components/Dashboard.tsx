@@ -152,7 +152,6 @@ export const Dashboard = ({
         active="dashboard"
         onNavigate={navigate}
         onLogout={onLogout}
-        planSummary={plan ? { split: pt(plan.trainingPlan.split), goal: goalLabel, kcal: plan.nutritionPlan.kcal, week: weeksIn } : null}
       >
         {/* greeting */}
         <div className="flex flex-wrap items-end justify-between gap-3">
