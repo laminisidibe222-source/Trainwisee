@@ -135,10 +135,12 @@ export const MobileTabBar = ({
       {/* barre d'onglets fixe */}
       <nav
         aria-label={t('nav.menu')}
-        className="fixed inset-x-0 bottom-0 z-40 lg:hidden"
-        style={{ paddingBottom: 'max(10px, env(safe-area-inset-bottom))' }}
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-[rgba(38,33,28,0.1)] bg-[#fffdf8] shadow-[0_-14px_34px_-26px_rgba(64,52,38,0.5)] lg:hidden"
       >
-        <div className="mx-auto mb-2 flex max-w-[440px] items-center justify-around gap-1 rounded-[26px] border border-[rgba(38,33,28,0.08)] bg-[rgba(255,253,248,0.94)] px-2.5 py-2 shadow-[0_18px_44px_-24px_rgba(64,52,38,0.45)] backdrop-blur-xl">
+        <div
+          className="flex w-full items-center justify-around gap-1 px-2.5 pt-2"
+          style={{ paddingBottom: 'max(8px, env(safe-area-inset-bottom))' }}
+        >
           {TABS.map(({ id, icon: Icon, key, short }) => {
             const on = active === id;
             return (
