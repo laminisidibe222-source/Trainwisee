@@ -59,7 +59,9 @@ export const en = {
   'nav.logout': 'Log out',
   'nav.get': 'Get My Blueprint',
   'nav.dashboard': 'Dashboard',
+  'nav.dashShort': 'Home',
   'nav.myPlans': 'My plans',
+  'nav.plansShort': 'Plans',
   'nav.new': 'New blueprint',
   'nav.newShort': 'New',
 
@@ -687,7 +689,9 @@ const fr: Record<TKey, string> = {
   'nav.logout': 'Déconnexion',
   'nav.get': 'Mon programme',
   'nav.dashboard': 'Tableau de bord',
+  'nav.dashShort': 'Accueil',
   'nav.myPlans': 'Mes programmes',
+  'nav.plansShort': 'Plans',
   'nav.new': 'Nouveau programme',
   'nav.newShort': 'Nouveau',
 

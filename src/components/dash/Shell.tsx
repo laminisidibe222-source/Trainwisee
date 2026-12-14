@@ -80,7 +80,7 @@ export const Shell = ({
         }}
         aria-current={on ? 'page' : undefined}
         className={`rounded-full px-3.5 py-2 text-[13px] font-semibold transition-colors ${
-          on ? 'text-[#241503]' : 'text-[#C9BEDF] hover:bg-white/[0.06] hover:text-white'
+          on ? 'text-[#241503]' : 'text-[#6b6155] hover:bg-[rgba(38,33,28,0.05)] hover:text-[#26211c]'
         }`}
         style={on ? { background: C.green } : undefined}
       >
@@ -154,20 +154,20 @@ export const Shell = ({
                 key={id}
                 onClick={() => go(id)}
                 className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13.5px] font-semibold transition-colors ${
-                  on ? 'text-[#241503]' : 'text-[#C9BEDF] hover:bg-white/[0.06]'
+                  on ? 'text-[#241503]' : 'text-[#6b6155] hover:bg-[rgba(38,33,28,0.05)]'
                 }`}
                 style={on ? { background: C.green } : undefined}
               >
-                <Icon size={17} className={on ? 'text-[#241503]' : 'text-[#94A29C]'} />
+                <Icon size={17} className={on ? 'text-[#241503]' : 'text-[#9c9083]'} />
                 {t(key)}
               </button>
             );
           })}
         </nav>
 
-        <div className="mt-auto rounded-2xl p-4 text-white" style={{ background: C.panel }}>
+        <div className="mt-auto rounded-2xl p-4" style={{ background: 'rgba(168,195,160,0.22)' }}>
           <p className="text-[13px] font-bold">{planSummary?.split ?? t('nav.newPlan')}</p>
-          <p className="mt-0.5 text-[11px] text-white/60">
+          <p className="mt-0.5 text-[11px] text-[#5c574d]">
             {planSummary ? `${planSummary.kcal} kcal · ${t('dash.weekOf', { n: planSummary.week })}` : t('nav.newShort')}
           </p>
         </div>
@@ -230,9 +230,69 @@ export const Shell = ({
             </div>
           )}
 
-          <div className="px-4 pb-8 pt-4 sm:px-6 sm:pb-8 sm:pt-5">{children}</div>
+          <div className="px-4 pb-36 pt-4 sm:px-6 sm:pb-8 sm:pt-5 lg:pb-8">{children}</div>
         </div>
       </div>
+
+      {/* barre d'action fixe en bas — mobile & tablette only */}
+      <nav
+        aria-label={t('nav.menu')}
+        className="fixed inset-x-0 bottom-0 z-40 lg:hidden"
+        style={{ paddingBottom: 'max(10px, env(safe-area-inset-bottom))' }}
+      >
+        <div className="mx-auto mb-2 flex max-w-[440px] items-center justify-around gap-1 rounded-[26px] border border-[rgba(38,33,28,0.08)] bg-[rgba(255,253,248,0.92)] px-2.5 py-2 shadow-[0_18px_44px_-24px_rgba(64,52,38,0.45)] backdrop-blur-xl">
+          {LINKS.map(({ id, icon: Icon, key }) => {
+            const on = active === id;
+            const short = (id === 'dashboard'
+              ? 'nav.dashShort'
+              : id === 'plans'
+                ? 'nav.plansShort'
+                : 'nav.newShort') as TKey;
+            return (
+              <button
+                key={id}
+                onClick={() => go(id)}
+                aria-current={on ? 'page' : undefined}
+                aria-label={t(key)}
+                className="group flex min-w-0 flex-1 flex-col items-center gap-1 rounded-2xl px-1 py-1.5 transition-colors"
+              >
+                <span
+                  className="grid h-9 w-9 place-items-center rounded-full transition-all"
+                  style={
+                    on
+                      ? { background: '#26211c', color: '#fbf6ee' }
+                      : { background: 'rgba(38,33,28,0.05)', color: '#6b6155' }
+                  }
+                >
+                  <Icon size={17} strokeWidth={on ? 2.4 : 1.9} />
+                </span>
+                <span
+                  className="w-full truncate text-center text-[9px] font-semibold leading-none tracking-tight"
+                  style={{ color: on ? '#26211c' : '#9c9083' }}
+                >
+                  {t(short)}
+                </span>
+              </button>
+            );
+          })}
+
+          <button
+            onClick={onLogout}
+            aria-label={t('nav.logout')}
+            className="group flex min-w-0 flex-1 flex-col items-center gap-1 rounded-2xl px-1.5 py-1.5"
+          >
+            <span
+              className="grid h-9 w-9 place-items-center rounded-full"
+              style={{ background: 'rgba(38,33,28,0.05)', color: '#6b6155' }}
+            >
+              <LogOut size={17} strokeWidth={1.9} />
+            </span>
+            <span className="w-full truncate text-center text-[9px] font-semibold leading-none tracking-tight" style={{ color: '#9c9083' }}>
+              {t('nav.logout')}
+            </span>
+          </button>
+        </div>
+      </nav>
     </div>
   );
 };
