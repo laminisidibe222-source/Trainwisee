@@ -291,7 +291,7 @@ export const HeroScene = ({ paused = false }: { paused?: boolean }) => {
       className="tw2-canvas"
       dpr={[1, 1.8]}
       shadows
-      camera={{ position: [0.9, 3.35, 8.3], fov: 32 }}
+      camera={{ position: [0.85, 3.05, 6.6], fov: 30 }}
       gl={{ alpha: true, antialias: true, powerPreference: 'high-performance' }}
       fallback={<Fallback onRetry={() => undefined} />}
       onCreated={({ gl }) => {

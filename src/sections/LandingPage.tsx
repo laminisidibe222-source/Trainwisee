@@ -273,7 +273,7 @@ export const LandingPage = ({
       </section>
 
       {/* ── point de départ ─────────────────────────────────── */}
-      <section className="tw3-band">
+      <section className="tw3-band tw3-dark tw3-zig">
         <div className="tw3-wrap">
           <div className="tw3-head">
             <div>
@@ -306,7 +306,7 @@ export const LandingPage = ({
         <div className="tw3-wrap">
           <div className="tw3-head">
             <div>
-              <span className="tw3-kicker">{t('landing.eyebrow.system')}</span>
+              <span className="tw3-kicker">{t('nav.features')}</span>
               <h2 className="tw3-h2">{t('landing.features.title')}</h2>
             </div>
             <p className="tw3-lead">{t('landing.features.sub')}</p>
@@ -351,13 +351,13 @@ export const LandingPage = ({
       </section>
 
       {/* ── aperçu : sculpture 3D du plan ───────────────────── */}
-      <section className="tw3-band" id="preview">
+      <section className="tw3-band tw3-face tw3-slant-top tw3-slant-bottom" id="preview" data-wm="TRAINWISE">
         <div className="tw3-wrap tw3-preview">
           <div>
             <span className="tw3-kicker">{t('landing.gallery.kicker')}</span>
             <h2 className="tw3-h2">{t('landing.gallery.title')}</h2>
             <p className="tw3-lead">{t('landing.gallery.sub')}</p>
-            <p className="tw3-lead" style={{ fontSize: 12.5, opacity: 0.72 }}>
+            <p className="tw3-lead" style={{ fontSize: 13.5, opacity: 0.95 }}>
               {t('camp.play')}
             </p>
             <div className="tw3-hero-actions">
@@ -395,7 +395,7 @@ export const LandingPage = ({
       </section>
 
       {/* ── tarifs ──────────────────────────────────────────── */}
-      <section className="tw3-band" id="pricing">
+      <section className="tw3-band tw3-dark tw3-slant-top" id="pricing">
         <div className="tw3-wrap">
           <div className="tw3-head">
             <div>
@@ -472,7 +472,7 @@ export const LandingPage = ({
       </section>
 
       {/* ── dernier appel ───────────────────────────────────── */}
-      <section className="tw3-band">
+      <section className="tw3-band tw3-band--tight">
         <div className="tw3-wrap">
           <div className="tw3-final">
             <h2>
