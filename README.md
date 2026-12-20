@@ -120,7 +120,40 @@ Cookies are `Secure` automatically because Vercel sets `NODE_ENV=production`.
 proxy. Set `NODE_ENV=production` and `DATABASE_URL` in the host's environment.
 
 
-## Landing « crépuscule »
+## Landing 3D — expérience en 7 états (`/`)
+
+La page publique est une expérience WebGL plein écran pilotée par le scroll,
+sur le modèle d'une landing « design engineer » (portail sonore, chapitres
+numérotés, caméra qui voyage dans une seule scène).
+
+- `src/sections/Landing3D.tsx` — l'overlay HTML : rideau de chargement, barre
+  haute (logo, compteur `00 / 06`, langue, CTA), 7 chapitres (intro + 6) qui
+  s'affichent/se masquent selon l'état, sommaire cliquable, indication
+  « Défiler », curseur personnalisé. Textes FR/EN dans le fichier ; l'intro
+  réutilise les clés i18n `hero3.*` et `camp.sample`.
+- `src/three/ExperienceScene.tsx` — la scène three.js (React Three Fiber) :
+  5 stations procédurales (noyau icosaèdre + anneaux, nuage de 120 plaques
+  instanciées, blueprint 12 semaines avec courbe laiton, trois panneaux
+  plan/nutrition/récup, portail final) + poussière, brouillard exponentiel,
+  halos en dégradé radial. Aucun asset externe.
+- `src/three/experienceStore.ts` — état mutable `exp` partagé overlay ↔ scène
+  (`target` = état continu 0..6, `smooth` lissé dans `useFrame`, pointeur,
+  `reduced`). Zéro re-render React au scroll.
+- `src/landingx.css` — tout l'overlay (préfixe `.lx-`), tokens en tête de
+  fichier, `body.lx-on` pour le fond encre.
+
+Fonctionnement : `.lx-spacer` fait 880 vh (760 vh sur mobile) ; le scroll
+normalise la position en état 0..6 → chapitre arrondi affiché + compteur. La
+caméra interpole entre les points clés `CAM` (paysage) ou `CAM_P` (portrait,
+stations cadrées dans le haut de l'écran). La scène (~220 Ko gzip) est chargée
+en `React.lazy` après l'overlay. `prefers-reduced-motion` : plus d'animations
+d'inactivité ni de parallaxe, transitions instantanées.
+
+L'ancienne landing (`src/sections/LandingPage.tsx`, `landing3.css`,
+`HeroDawn.tsx`) reste dans le dépôt mais n'est plus montée par `App.tsx`.
+
+
+## Landing « crépuscule » (archive)
 
 La page publique vit dans `src/sections/LandingPage.tsx` (classes `.tw3`) et
 `src/landing3.css`. Le hero est une illustration vectorielle plein écran

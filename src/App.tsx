@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { LandingPage } from './sections/LandingPage';
+import { Landing3D } from './sections/Landing3D';
 import { OnboardingWizard } from './components/OnboardingWizard';
 import { BlueprintResult } from './components/BlueprintResult';
 import { AuthPage } from './components/AuthPage';
@@ -242,7 +242,7 @@ function App() {
       )}
 
       {route.name === 'landing' && (
-        <LandingPage
+        <Landing3D
           onGetBlueprint={() => navigate(user ? '/app/new' : '/signup?next=%2Fapp%2Fnew')}
           user={user}
           onLogin={() => navigate('/login')}

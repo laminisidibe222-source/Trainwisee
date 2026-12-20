@@ -26,3 +26,8 @@ npm-debug.log*
 
 .vercel
 .env*
+
+# QA locale (captures, scripts jetables)
+_qa/
+_*.mjs
+_*.cjs
