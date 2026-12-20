@@ -198,10 +198,10 @@ export const LandingPage = ({
       <header className="tw3-hero">
         <img
           className="tw3-hero-img"
-          src="/images/hero-dawn.jpg"
+          src="/images/hero-stadium.jpg"
           alt=""
-          width="1920"
-          height="1080"
+          width="2400"
+          height="1350"
           fetchPriority="high"
           decoding="async"
         />

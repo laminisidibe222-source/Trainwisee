@@ -140,5 +140,5 @@ cartes violettes translucides, texte crème, accents or et rose.
   `App.tsx` dès que la route n'est pas la landing (`html.dusk …`).
 - `src/components/dash/theme.ts` (`C`) porte la même palette pour les
   graphiques et les styles inline.
-- Le hero de la landing utilise une photo (`public/images/hero-dawn.jpg`) sur
-  panneau droit avec fondu, texte à gauche.
+- Le hero de la landing utilise une photo de stade de nuit (`public/images/hero-stadium.jpg`,
+  Pexels 30651230) en plein fond, assombrie à gauche derrière le texte, dalle lime à droite.
