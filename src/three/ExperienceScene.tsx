@@ -1,48 +1,67 @@
-import React, { useLayoutEffect, useMemo, useRef } from 'react';
-import { Canvas, useFrame, useThree } from '@react-three/fiber';
+import { Suspense, useEffect, useMemo, useRef } from 'react';
+import { Canvas, useFrame, useLoader, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
+import { RGBELoader } from 'three/examples/jsm/loaders/RGBELoader.js';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { exp } from './experienceStore';
 
 /**
- * TrainWise — expérience 3D plein écran.
+ * TrainWise — expérience 3D plein écran, version photographique.
  *
- * Une seule scène, traversée par la caméra au fil du scroll : 7 états
- * (00 intro + 6 chapitres). Chaque état a sa « station » dans l'espace —
- *  noyau, nuage de plaques, blueprint 12 semaines, panneaux, portail —
- * et la caméra voyage de l'une à l'autre (interpolation lissée).
+ * Même voyage en 7 états que précédemment (00 intro + 6 chapitres), mais les
+ * stations sont désormais des VRAIES images et des matériaux PBR éclairés par
+ * un HDRI :
+ *   - fonds photographiques (stade de nuit, salle, course, récupération) posés
+ *     en profondeur derrière chaque station, fondus selon l'état ;
+ *   - 00/01 : disque de fonte 25 kg (tournage, reflets HDRI) devant le stade ;
+ *   - 02 : nuage de 46 tirages photo réels traversé par la caméra ;
+ *   - 03/04 : sol béton texturé + barres acier graphite, courbe laiton ;
+ *   - 05 : trois tirages encadrés (force, nutrition, récupération) ;
+ *   - 06 : anneaux métal + halo devant une photo de course.
  *
- * Tout est procédural (aucun asset externe) : géométries three.js, un
- * dégradé radial pour les halos, matériaux standard + émissifs.
- * prefers-reduced-motion : plus d'animations d'idle ni de parallaxe.
+ * Assets : public/images/*.jpg (photos Pexels déjà présentes) et public/lx/
+ * (env.hdr + béton Poly Haven, CC0). Aucune image générée.
  */
 
 const VOLT = '#b6f02e';
-const BRASS = '#c9a25a';
 const BG = '#050706';
 
-/* ── Points de caméra (un par état) ─────────────────────────────────────── */
+/* ── Points de caméra paysage (un par état) ─────────────────────────────── */
 const CAM: { pos: [number, number, number]; look: [number, number, number] }[] = [
-  { pos: [0.6, 1.1, 15.5], look: [1.4, 0.3, -8] }, // 00 intro — noyau au loin
-  { pos: [0.5, 0.55, 1.0], look: [0.9, -0.55, -8] }, // 01 le noyau de près, calé à droite
-  { pos: [-1.2, 1.4, -21.5], look: [-0.3, 0.2, -44] }, // 02 nuage de plaques
-  { pos: [0.2, 1.6, -60.5], look: [-5.6, -2.8, -82] }, // 03 blueprint, calé à droite
-  { pos: [6.6, 0.9, -75.2], look: [-4.2, -2.2, -85] }, // 04 travelling sur les colonnes
-  { pos: [1.8, 1.0, -101.5], look: [0.6, -0.9, -118] }, // 05 panneaux
+  { pos: [0.6, 1.1, 15.5], look: [1.4, 0.3, -8] }, // 00 intro — disque devant le stade
+  { pos: [0.5, 0.55, 3.4], look: [0.9, -0.5, -8] }, // 01 tirage photo de près, calé à droite
+  { pos: [-1.2, 1.4, -21.5], look: [-0.3, 0.2, -44] }, // 02 nuage de tirages
+  { pos: [0.2, 1.6, -60.5], look: [-5.6, -2.8, -82] }, // 03 blueprint sur béton
+  { pos: [6.6, 0.9, -75.2], look: [-4.2, -2.2, -85] }, // 04 travelling sur les barres
+  { pos: [1.8, 1.0, -101.5], look: [0.6, -0.9, -118] }, // 05 cadres photo
   { pos: [1.5, 0.35, -135.5], look: [-1.4, 0.15, -154] }, // 06 portail
 ];
 
 /* ── Points de caméra portrait (téléphone) : stations cadrées en haut ────── */
 const CAM_P: { pos: [number, number, number]; look: [number, number, number] }[] = [
-  { pos: [2.26, -4.04, 13.7], look: [3, -4.78, -8] }, // 00 noyau
-  { pos: [2.2, -0.75, 9.9], look: [3, -2.94, -8] }, // 01 noyau proche
+  { pos: [2.86, -4.04, 13.7], look: [3.6, -4.78, -8] }, // 00 disque
+  { pos: [3.9, -2.1, 11.8], look: [3.9, -3.3, -8] }, // 01 tirage proche
   { pos: [-0.73, -2.9, -25.8], look: [0, -3.86, -44] }, // 02 nuage
   { pos: [19.6, -1.3, -68.3], look: [0, -4.2, -82] }, // 03 blueprint, vue 3/4
   { pos: [13.5, 1.2, -71.5], look: [0.5, -3.6, -84] }, // 04 travelling crops
-  { pos: [7.2, 0.14, -95.2], look: [5.55, -2.48, -118] }, // 05 panneaux
+  { pos: [7.2, 0.14, -95.2], look: [5.55, -2.48, -118] }, // 05 cadres
   { pos: [5.45, -5.92, -119.2], look: [0, -6.3, -154] }, // 06 portail
 ];
 
+const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
+
+/** Opacité d'une station : 1 sur ses états, 0 au-delà de `fade`. */
+function stateOpacity(s: number, states: number[], fade: number) {
+  let f = 0;
+  for (const k of states) {
+    const d = Math.abs(s - k);
+    const v = clamp01(1 - (d - 0.28) / fade);
+    if (v > f) f = v;
+  }
+  return f;
+}
+
+/* ── Caméra : interpolation entre les points clés ───────────────────────── */
 function Rig() {
   const { camera, size } = useThree();
   const pos = useMemo(() => new THREE.Vector3(), []);
@@ -84,240 +103,301 @@ function Rig() {
   return null;
 }
 
-/* ── Halo (texture radiale générée à la volée) ──────────────────────────── */
-function makeGlow(): THREE.Texture {
-  const c = document.createElement('canvas');
-  c.width = c.height = 128;
-  const ctx = c.getContext('2d') as CanvasRenderingContext2D;
-  const g = ctx.createRadialGradient(64, 64, 0, 64, 64, 64);
-  g.addColorStop(0, 'rgba(255,255,255,1)');
-  g.addColorStop(0.32, 'rgba(255,255,255,0.48)');
-  g.addColorStop(1, 'rgba(255,255,255,0)');
-  ctx.fillStyle = g;
-  ctx.fillRect(0, 0, 128, 128);
-  const tex = new THREE.CanvasTexture(c);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  return tex;
+/* ── Environnement HDRI (reflets réalistes sur les métaux) ──────────────── */
+function Env({ hdr }: { hdr: THREE.Texture }) {
+  const { gl, scene } = useThree();
+  useEffect(() => {
+    const pmrem = new THREE.PMREMGenerator(gl);
+    hdr.mapping = THREE.EquirectangularReflectionMapping;
+    const rt = pmrem.fromEquirectangular(hdr);
+    scene.environment = rt.texture;
+    scene.environmentIntensity = 0.9;
+    pmrem.dispose();
+    return () => {
+      scene.environment = null;
+      rt.dispose();
+    };
+  }, [gl, scene, hdr]);
+  return null;
 }
 
-/* ── 00 / 01 — Le noyau (icosaèdre + anneaux) ───────────────────────────── */
-function Core({ map }: { map: THREE.Texture }) {
-  const wire = useRef<THREE.Mesh>(null);
-  const r1 = useRef<THREE.Mesh>(null);
-  const r2 = useRef<THREE.Mesh>(null);
-  const grp = useRef<THREE.Group>(null);
-  useFrame((state) => {
-    const t = state.clock.elapsedTime;
-    if (!exp.reduced) {
-      if (wire.current) {
-        wire.current.rotation.y = t * 0.22;
-        wire.current.rotation.x = Math.sin(t * 0.3) * 0.22;
-      }
-      if (r1.current) r1.current.rotation.z = t * 0.26;
-      if (r2.current) r2.current.rotation.z = -t * 0.18;
-      if (grp.current) grp.current.position.y = 0.4 + Math.sin(t * 0.8) * 0.1;
+/* ── Fond photographique (posé loin derrière une station) ───────────────── */
+function PhotoWall({
+  tex,
+  position,
+  size,
+  states,
+  dim = 1,
+  fade = 0.8,
+}: {
+  tex: THREE.Texture;
+  position: [number, number, number];
+  size: [number, number];
+  states: number[];
+  dim?: number;
+  fade?: number;
+}) {
+  const mesh = useRef<THREE.Mesh>(null);
+  const mat = useRef<THREE.MeshBasicMaterial>(null);
+  useFrame(() => {
+    const f = stateOpacity(exp.smooth, states, fade);
+    if (mat.current) {
+      mat.current.opacity = f;
+      mat.current.color.setScalar(dim);
     }
+    if (mesh.current) mesh.current.visible = f > 0.008;
   });
   return (
-    <group ref={grp} position={[3, 0.4, -8]}>
-      <sprite scale={[15, 15, 1]}>
-        <spriteMaterial map={map} color={VOLT} transparent opacity={0.26} blending={THREE.AdditiveBlending} depthWrite={false} />
-      </sprite>
-      <mesh ref={wire}>
-        <icosahedronGeometry args={[2.5, 1]} />
-        <meshBasicMaterial color={VOLT} wireframe transparent opacity={0.55} />
+    <mesh ref={mesh} position={position} visible={false} renderOrder={-1}>
+      <planeGeometry args={size} />
+      <meshBasicMaterial ref={mat} map={tex} transparent opacity={0} fog={false} toneMapped={false} depthWrite={false} />
+    </mesh>
+  );
+}
+
+/* ── Tirage photo encadré (vraie photo, cadre métal, reflets HDRI) ──────── */
+function PhotoPrint({
+  tex,
+  position,
+  size,
+  yaw = 0,
+  roll = 0,
+  accent = false,
+  tint = 1,
+  floatAmp = 0.08,
+  floatSpeed = 0.7,
+}: {
+  tex: THREE.Texture;
+  position: [number, number, number];
+  size: [number, number];
+  yaw?: number;
+  roll?: number;
+  accent?: boolean;
+  tint?: number;
+  floatAmp?: number;
+  floatSpeed?: number;
+}) {
+  const grp = useRef<THREE.Group>(null);
+  const frame = useMemo(() => new RoundedBoxGeometry(size[0] + 0.26, size[1] + 0.26, 0.11, 4, 0.05), [size]);
+
+  useFrame((state) => {
+    if (grp.current && !exp.reduced) {
+      grp.current.position.y = position[1] + Math.sin(state.clock.elapsedTime * floatSpeed) * floatAmp;
+      grp.current.rotation.z = roll + Math.sin(state.clock.elapsedTime * 0.4) * 0.012;
+    }
+  });
+
+  return (
+    <group ref={grp} position={position} rotation={[0, yaw, roll]}>
+      <mesh geometry={frame}>
+        <meshStandardMaterial color="#0b0e0d" metalness={0.92} roughness={0.2} envMapIntensity={1.3} />
       </mesh>
-      <mesh scale={0.7}>
-        <icosahedronGeometry args={[2.5, 2]} />
-        <meshStandardMaterial color="#0e1410" emissive={VOLT} emissiveIntensity={0.5} roughness={0.35} metalness={0.5} />
+      <mesh position={[0, 0, 0.06]}>
+        <planeGeometry args={size} />
+        <meshBasicMaterial map={tex} toneMapped={false} fog={false} color={`rgb(${Math.round(255 * tint)}, ${Math.round(255 * tint)}, ${Math.round(250 * tint)})`} />
       </mesh>
-      <mesh ref={r1} rotation={[1.15, 0.4, 0]}>
-        <torusGeometry args={[3.6, 0.022, 8, 128]} />
-        <meshBasicMaterial color={BRASS} />
-      </mesh>
-      <mesh ref={r2} rotation={[-1.2, -0.3, 0.5]}>
-        <torusGeometry args={[4.25, 0.014, 8, 128]} />
-        <meshBasicMaterial color={VOLT} transparent opacity={0.45} />
-      </mesh>
-      <pointLight color={VOLT} intensity={70} distance={30} decay={2} />
+      {accent && (
+        <mesh position={[0, -(size[1] / 2 + 0.17), 0.02]}>
+          <boxGeometry args={[size[0] * 0.3, 0.055, 0.06]} />
+          <meshStandardMaterial color={VOLT} emissive={VOLT} emissiveIntensity={0.9} metalness={0.4} roughness={0.3} />
+        </mesh>
+      )}
     </group>
   );
 }
 
-/* ── 02 — Nuage de plaques (les programmes génériques) ──────────────────── */
-function Scatter() {
-  const mesh = useRef<THREE.InstancedMesh>(null);
-  const grp = useRef<THREE.Group>(null);
-  const COUNT = 120;
+/* ── 02 — Nuage de tirages photo réels, traversé par la caméra ──────────── */
+type CloudTex = { tex: THREE.Texture; aspect: number };
 
-  const data = useMemo(() => {
+function PhotoCloud({ textures }: { textures: CloudTex[] }) {
+  const grp = useRef<THREE.Group>(null);
+  const items = useMemo(() => {
     let seed = 7;
     const rnd = () => {
       seed = (seed * 16807) % 2147483647;
       return (seed - 1) / 2147483646;
     };
-    return Array.from({ length: COUNT }, () => ({
-      p: [(rnd() * 2 - 1) * 14, (rnd() * 2 - 1) * 5.5, -44 + (rnd() * 2 - 1) * 8] as [number, number, number],
-      r: [rnd() * Math.PI, rnd() * Math.PI, rnd() * Math.PI] as [number, number, number],
-      s: 0.55 + rnd() * 0.8,
-      c: rnd(),
-    }));
-  }, []);
-
-  useLayoutEffect(() => {
-    const m = mesh.current;
-    if (!m) return;
-    const d = new THREE.Object3D();
-    const col = new THREE.Color();
-    data.forEach((it, i) => {
-      d.position.set(it.p[0], it.p[1], it.p[2]);
-      d.rotation.set(it.r[0], it.r[1], it.r[2]);
-      d.scale.setScalar(it.s);
-      d.updateMatrix();
-      m.setMatrixAt(i, d.matrix);
-      if (it.c > 0.94) col.set(VOLT);
-      else if (it.c > 0.8) col.set('#3c463c');
-      else col.set('#232b26');
-      m.setColorAt(i, col);
+    return Array.from({ length: 46 }, () => {
+      const t = Math.floor(rnd() * textures.length);
+      const w = 1.5 + rnd() * 1.7;
+      const h = w * 0.62;
+      const imgA = textures[t].aspect;
+      const cu = 0.5 + rnd() * 0.36;
+      const cv = Math.min(1, (cu * imgA) / (w / h));
+      const u0 = rnd() * Math.max(0, 1 - cu);
+      const v0 = rnd() * Math.max(0, 1 - cv);
+      const g = new THREE.PlaneGeometry(w, h);
+      const uv = g.attributes.uv as THREE.BufferAttribute;
+      uv.setXY(0, u0, v0 + cv);
+      uv.setXY(1, u0 + cu, v0 + cv);
+      uv.setXY(2, u0, v0);
+      uv.setXY(3, u0 + cu, v0);
+      uv.needsUpdate = true;
+      return {
+        geo: g,
+        p: [(rnd() * 2 - 1) * 14, (rnd() * 2 - 1) * 6, -44 + (rnd() * 2 - 1) * 9] as [number, number, number],
+        r: [(rnd() - 0.5) * 0.9, (rnd() - 0.5) * 1.5, (rnd() - 0.5) * 0.7] as [number, number, number],
+        t,
+        b: 0.42 + rnd() * 0.5,
+      };
     });
-    m.instanceMatrix.needsUpdate = true;
-    if (m.instanceColor) m.instanceColor.needsUpdate = true;
-  }, [data]);
+  }, [textures]);
 
   useFrame((state) => {
-    const t = state.clock.elapsedTime;
-    if (grp.current && !exp.reduced) {
-      grp.current.rotation.z = Math.sin(t * 0.15) * 0.05;
-      grp.current.position.y = Math.sin(t * 0.4) * 0.25;
+    const g = grp.current;
+    if (!g) return;
+    const f = stateOpacity(exp.smooth, [2], 0.9);
+    g.visible = f > 0.008;
+    if (!exp.reduced) {
+      g.rotation.z = Math.sin(state.clock.elapsedTime * 0.12) * 0.04;
+      g.position.y = Math.sin(state.clock.elapsedTime * 0.35) * 0.25;
     }
+    g.children.forEach((c, i) => {
+      const m = (c as THREE.Mesh).material as THREE.MeshBasicMaterial;
+      m.opacity = f;
+      m.color.setScalar(items[i].b);
+    });
   });
 
   return (
-    <group ref={grp}>
-      <instancedMesh
-        ref={mesh}
-        args={[undefined as unknown as THREE.BufferGeometry, undefined as unknown as THREE.Material, COUNT]}
-        frustumCulled={false}
-      >
-        <boxGeometry args={[0.09, 1.5, 0.9]} />
-        <meshStandardMaterial color="#ffffff" roughness={0.65} metalness={0.25} />
-      </instancedMesh>
+    <group ref={grp} visible={false}>
+      {items.map((it, i) => (
+        <mesh key={i} geometry={it.geo} position={it.p} rotation={it.r}>
+          <meshBasicMaterial
+            map={textures[it.t].tex}
+            transparent
+            opacity={0}
+            side={THREE.DoubleSide}
+            fog={false}
+            toneMapped={false}
+            depthWrite={false}
+          />
+        </mesh>
+      ))}
     </group>
   );
 }
 
-/* ── 03 / 04 — Blueprint 12 semaines ────────────────────────────────────── */
+/* ── 03 / 04 — Blueprint sur sol béton, barres acier ────────────────────── */
 const WEEKS = [0.95, 1.05, 1.2, 0.86, 1.3, 1.4, 1.5, 1.2, 1.6, 1.7, 1.72, 1.46];
 const CURRENT = 4;
 
-function Blueprint() {
-  const slab = useMemo(() => new RoundedBoxGeometry(0.62, 1, 0.62, 3, 0.07), []);
-  const plinth = useMemo(() => new RoundedBoxGeometry(12.6, 0.16, 2.4, 3, 0.06), []);
+function Blueprint({
+  floorColor,
+  floorNormal,
+  floorRough,
+  ao,
+}: {
+  floorColor: THREE.Texture;
+  floorNormal: THREE.Texture;
+  floorRough: THREE.Texture;
+  ao: THREE.Texture;
+}) {
+  const slab = useMemo(() => new RoundedBoxGeometry(0.62, 1, 0.62, 4, 0.06), []);
+  const plinth = useMemo(() => new RoundedBoxGeometry(12.9, 0.22, 2.7, 4, 0.05), []);
   const net = useMemo(() => {
     const pts = WEEKS.map((h, i) => new THREE.Vector3(-5.5 + i, -0.28 + h + 0.12, 0));
     const curve = new THREE.CatmullRomCurve3(pts);
-    return new THREE.TubeGeometry(curve, 96, 0.042, 8, false);
+    return new THREE.TubeGeometry(curve, 96, 0.042, 10, false);
   }, []);
+
+  // répétition du béton (color / normal / rough partagent le même mapping)
+  useMemo(() => {
+    [floorColor, floorNormal, floorRough].forEach((t) => {
+      t.wrapS = t.wrapT = THREE.RepeatWrapping;
+      t.repeat.set(12, 8);
+      t.anisotropy = 4;
+      t.needsUpdate = true;
+    });
+  }, [floorColor, floorNormal, floorRough]);
 
   return (
     <group position={[0, -1.4, -82]}>
-      <mesh geometry={plinth} position={[0, -0.36, 0]}>
-        <meshStandardMaterial color="#e8e1d2" roughness={0.85} metalness={0.05} />
+      {/* sol béton réel */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.52, -6]}>
+        <planeGeometry args={[110, 70]} />
+        <meshStandardMaterial
+          map={floorColor}
+          normalMap={floorNormal}
+          roughnessMap={floorRough}
+          color="#6b6d68"
+          roughness={1}
+          metalness={0.05}
+          envMapIntensity={0.55}
+        />
+      </mesh>
+      {/* ombre de contact du socle */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.505, 0]}>
+        <planeGeometry args={[17, 5.2]} />
+        <meshBasicMaterial map={ao} transparent opacity={0.85} depthWrite={false} color="#000000" />
+      </mesh>
+      {/* socle béton */}
+      <mesh geometry={plinth} position={[0, -0.37, 0]}>
+        <meshStandardMaterial color="#4b4e49" roughness={0.82} metalness={0.06} envMapIntensity={0.6} />
       </mesh>
       {WEEKS.map((h, i) => (
-        <mesh key={i} geometry={slab} position={[-5.5 + i, -0.28 + h / 2, 0]} scale={[1, h, 1]}>
+        <mesh key={i} geometry={slab} position={[-5.5 + i, -0.26 + h / 2, 0]} scale={[1, h, 1]}>
           {i === CURRENT ? (
-            <meshStandardMaterial color={VOLT} emissive={VOLT} emissiveIntensity={0.9} roughness={0.4} />
+            <meshStandardMaterial
+              color={VOLT}
+              metalness={0.55}
+              roughness={0.26}
+              emissive={VOLT}
+              emissiveIntensity={0.5}
+              envMapIntensity={1.1}
+            />
           ) : (
             <meshStandardMaterial
-              color={i < CURRENT ? '#75937f' : '#586e63'}
-              emissive={i < CURRENT ? '#16211b' : '#0d1512'}
-              emissiveIntensity={0.6}
-              roughness={0.55}
-              metalness={0.25}
+              color={i < CURRENT ? '#67766d' : '#46534d'}
+              metalness={0.9}
+              roughness={0.34}
+              envMapIntensity={1.25}
             />
           )}
         </mesh>
       ))}
       <mesh geometry={net}>
-        <meshBasicMaterial color="#f2cd86" />
+        <meshStandardMaterial color="#dcb571" metalness={1} roughness={0.16} envMapIntensity={1.4} />
       </mesh>
-      <gridHelper args={[44, 44, '#26342d', '#18211c']} position={[0, -0.5, 0]} />
-      <pointLight position={[0, 4.5, 5]} color={VOLT} intensity={90} distance={26} decay={2} />
-      <pointLight position={[-6, 3, 5]} color="#ffffff" intensity={55} distance={24} decay={2} />
-      <pointLight position={[6, 2.5, 5]} color="#ffffff" intensity={45} distance={24} decay={2} />
+      <pointLight position={[0, 4.2, 4.5]} color={VOLT} intensity={45} distance={26} decay={2} />
+      <pointLight position={[-6, 3.6, 6]} color="#ffe9cc" intensity={55} distance={30} decay={2} />
+      <pointLight position={[7, 3, 5]} color="#dfe8ff" intensity={30} distance={26} decay={2} />
     </group>
   );
 }
 
-/* ── 05 — Les trois panneaux : plan / nutrition / récupération ──────────── */
-function Panels() {
-  const slab = useMemo(() => new RoundedBoxGeometry(1.95, 2.9, 0.16, 4, 0.1), []);
+/* ── 05 — Trois tirages photo encadrés : force / nutrition / récupération ─ */
+function PhotoFrames({ textures }: { textures: THREE.Texture[] }) {
   const grp = useRef<THREE.Group>(null);
-  const xs = [-3.9, 0, 3.9];
-  const tops = [VOLT, BRASS, '#a8c94a'];
+  const frame = useMemo(() => new RoundedBoxGeometry(3.1, 1.84, 0.1, 4, 0.06), []);
+  const xs = [-3.25, 0, 3.25];
+  const ys = [0.1, 0.38, -0.06];
+  const rot = [0.07, 0, -0.06];
 
   useFrame((state) => {
-    if (grp.current && !exp.reduced) grp.current.position.y = 1.05 + Math.sin(state.clock.elapsedTime * 0.7) * 0.08;
+    if (grp.current && !exp.reduced) grp.current.position.y = 1.1 + Math.sin(state.clock.elapsedTime * 0.7) * 0.06;
   });
 
   return (
-    <group ref={grp} position={[5.55, 1.05, -118]} rotation={[0, -0.24, 0]} scale={0.72}>
+    <group ref={grp} position={[5.55, 1.1, -118]} rotation={[0, -0.24, 0]} scale={0.72}>
       {xs.map((x, i) => (
-        <group key={i} position={[x, 0, 0]} rotation={[0, -Math.sign(x) * 0.16, 0]}>
-          <mesh geometry={slab}>
-            <meshStandardMaterial color="#1b2c25" roughness={0.3} metalness={0.45} emissive="#1c4a34" emissiveIntensity={0.75} />
+        <group key={i} position={[x, ys[i], 0]} rotation={[0, -Math.sign(x) * 0.14, rot[i]]}>
+          <mesh geometry={frame}>
+            <meshStandardMaterial color="#0b0e0d" metalness={0.92} roughness={0.2} envMapIntensity={1.25} />
           </mesh>
-          <mesh position={[0, 1.27, 0.1]}>
-            <boxGeometry args={[1.5, 0.09, 0.02]} />
-            <meshBasicMaterial color={tops[i]} />
+          <mesh position={[0, 0, 0.058]}>
+            <planeGeometry args={[2.95, 1.66]} />
+            <meshBasicMaterial map={textures[i]} toneMapped={false} fog={false} />
           </mesh>
-          {[0, 1, 2, 3, 4].map((k) => (
-            <mesh key={k} position={[k % 2 ? 0.16 : -0.16, 0.86 - k * 0.4, 0.1]}>
-              <boxGeometry args={[k === 0 ? 0.95 : k % 2 ? 1.2 : 0.72, 0.06, 0.02]} />
-              <meshBasicMaterial color={k === 0 ? VOLT : '#f2eee7'} transparent opacity={k === 0 ? 1 : 0.8} />
-            </mesh>
-          ))}
         </group>
       ))}
-      <pointLight position={[0, 1.5, 5]} color={VOLT} intensity={60} distance={16} decay={2} />
-      <pointLight position={[0, 0.4, 7]} color="#ffffff" intensity={16} distance={18} decay={2} />
+      <pointLight position={[-2, 2.2, 4.5]} color="#ffe9cc" intensity={26} distance={18} decay={2} />
+      <pointLight position={[3, 0.6, 4]} color="#ffffff" intensity={14} distance={18} decay={2} />
     </group>
   );
 }
 
-/* ── 06 — Portail final ─────────────────────────────────────────────────── */
-function Portal({ map }: { map: THREE.Texture }) {
-  const r1 = useRef<THREE.Mesh>(null);
-  const r2 = useRef<THREE.Mesh>(null);
-  useFrame((state) => {
-    const t = state.clock.elapsedTime;
-    if (exp.reduced) return;
-    if (r1.current) r1.current.rotation.z = t * 0.16;
-    if (r2.current) r2.current.rotation.z = -t * 0.26;
-  });
-  return (
-    <group position={[0, 0.2, -154]}>
-      <sprite scale={[17, 17, 1]} position={[0, 0, -1.5]}>
-        <spriteMaterial map={map} color={VOLT} transparent opacity={0.28} blending={THREE.AdditiveBlending} depthWrite={false} />
-      </sprite>
-      <mesh ref={r1}>
-        <torusGeometry args={[3.4, 0.035, 10, 160]} />
-        <meshBasicMaterial color={VOLT} />
-      </mesh>
-      <mesh ref={r2}>
-        <torusGeometry args={[2.85, 0.014, 8, 160]} />
-        <meshBasicMaterial color={BRASS} transparent opacity={0.85} />
-      </mesh>
-      <mesh>
-        <torusGeometry args={[4.05, 0.01, 8, 160]} />
-        <meshBasicMaterial color="#f2eee7" transparent opacity={0.32} />
-      </mesh>
-    </group>
-  );
-}
-
-/* ── Poussière : donne la profondeur sur tout le trajet ─────────────────── */
+/* ── Poussière : profondeur sur tout le trajet ──────────────────────────── */
 function Dust() {
   const geo = useMemo(() => {
     const N = 700;
@@ -342,38 +422,124 @@ function Dust() {
   });
   return (
     <points ref={ref} geometry={geo} frustumCulled={false}>
-      <pointsMaterial size={0.055} color="#d8d2c2" transparent opacity={0.55} depthWrite={false} sizeAttenuation />
+      <pointsMaterial size={0.05} color="#e2dccc" transparent opacity={0.5} depthWrite={false} sizeAttenuation />
     </points>
+  );
+}
+
+/* ── Textures utilitaires ───────────────────────────────────────────────── */
+function makeAO(): THREE.Texture {
+  // halo noir doux (fausse ombre de contact sous le socle)
+  const c = document.createElement('canvas');
+  c.width = 256;
+  c.height = 96;
+  const ctx = c.getContext('2d') as CanvasRenderingContext2D;
+  const grad = ctx.createRadialGradient(128, 48, 4, 128, 48, 128);
+  grad.addColorStop(0, 'rgba(0,0,0,0.62)');
+  grad.addColorStop(0.55, 'rgba(0,0,0,0.28)');
+  grad.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, 256, 96);
+  return new THREE.CanvasTexture(c);
+}
+
+const SRGB = [
+  '/images/hero-stadium.jpg',
+  '/images/strength.jpg',
+  '/images/running.jpg',
+  '/images/nutrition.jpg',
+  '/images/recovery.jpg',
+  '/images/step-1.jpg',
+  '/images/step-2.jpg',
+  '/images/step-3.jpg',
+];
+
+/* ── Contenu (suspend pendant le chargement des textures) ───────────────── */
+function SceneContents({ onReady }: { onReady?: () => void }) {
+  const hdr = useLoader(RGBELoader, '/lx/env.hdr');
+  const photos = useLoader(THREE.TextureLoader, SRGB);
+  const maps = useLoader(THREE.TextureLoader, ['/lx/floor-color.jpg', '/lx/floor-normal.jpg', '/lx/floor-rough.jpg']);
+  const ao = useMemo(() => makeAO(), []);
+
+  useMemo(() => {
+    photos.forEach((t) => {
+      t.colorSpace = THREE.SRGBColorSpace;
+      t.anisotropy = 4;
+      t.needsUpdate = true;
+    });
+    maps[1].colorSpace = THREE.NoColorSpace;
+    maps[2].colorSpace = THREE.NoColorSpace;
+  }, [photos, maps]);
+
+  useEffect(() => {
+    const id = requestAnimationFrame(() => {
+      exp.ready = true;
+      onReady?.();
+    });
+    return () => cancelAnimationFrame(id);
+  }, [onReady]);
+
+  const [stadium, strength, running, nutrition, recovery, step1, step2, step3] = photos;
+  const cloudTex: CloudTex[] = [
+    { tex: strength, aspect: 1.771 },
+    { tex: running, aspect: 1.771 },
+    { tex: nutrition, aspect: 1.771 },
+    { tex: recovery, aspect: 1.771 },
+    { tex: step1, aspect: 1.345 },
+    { tex: step2, aspect: 1.345 },
+    { tex: step3, aspect: 1.345 },
+  ];
+
+  return (
+    <>
+      <color attach="background" args={[BG]} />
+      <fogExp2 attach="fog" args={[BG, 0.026]} />
+      <ambientLight intensity={0.28} />
+      <directionalLight position={[4, 9, 7]} intensity={1.1} />
+      <Env hdr={hdr} />
+      <Rig />
+
+      {/* fonds photographiques */}
+      <PhotoWall tex={stadium} position={[6, 1.0, -34]} size={[78, 44]} states={[0, 1]} dim={0.92} />
+      <PhotoWall tex={strength} position={[0, 0.5, -66]} size={[72, 40.6]} states={[2]} dim={0.34} />
+      <PhotoWall tex={running} position={[0, 2.5, -116.5]} size={[92, 51.8]} states={[3, 4]} dim={0.32} />
+      <PhotoWall tex={recovery} position={[0, 1.0, -140]} size={[82, 46.2]} states={[5]} dim={0.2} />
+      <PhotoWall tex={stadium} position={[0, 1.0, -178]} size={[98, 55.2]} states={[6]} dim={0.55} />
+
+      {/* 00 / 01 — tirage photo reel detache devant le stade */}
+      <PhotoPrint tex={strength} position={[4.0, 0.45, -8]} size={[6.0, 3.37]} yaw={0.42} roll={-0.04} accent tint={0.84} />
+      <pointLight position={[2.2, 1.4, -5]} color={VOLT} intensity={40} distance={22} decay={2} />
+      <pointLight position={[4.5, 4, -3]} color="#ffe6c2" intensity={70} distance={26} decay={2} />
+
+      {/* 02 — nuage de tirages */}
+      <PhotoCloud textures={cloudTex} />
+
+      {/* 03 / 04 — blueprint sur beton */}
+      <Blueprint floorColor={maps[0]} floorNormal={maps[1]} floorRough={maps[2]} ao={ao} />
+
+      {/* 05 — trois tirages encadres */}
+      <PhotoFrames textures={[strength, nutrition, recovery]} />
+
+      {/* 06 — tirage final devant le stade */}
+      <PhotoPrint tex={running} position={[1.6, 0.7, -152]} size={[8.2, 4.61]} yaw={-0.2} roll={0.02} accent tint={0.96} floatAmp={0.12} floatSpeed={0.5} />
+
+      <Dust />
+    </>
   );
 }
 
 /* ── Scène ──────────────────────────────────────────────────────────────── */
 export default function ExperienceScene({ onReady }: { onReady?: () => void }) {
-  const glow = useMemo(() => makeGlow(), []);
   return (
     <Canvas
       dpr={[1, 1.6]}
       gl={{ antialias: true, powerPreference: 'high-performance' }}
       camera={{ position: CAM[0].pos, fov: 42, near: 0.1, far: 420 }}
-      onCreated={({ gl }) => {
-        gl.setClearColor(BG, 1);
-        requestAnimationFrame(() => {
-          exp.ready = true;
-          onReady?.();
-        });
-      }}
+      onCreated={({ gl }) => gl.setClearColor(BG, 1)}
     >
-      <color attach="background" args={[BG]} />
-      <fogExp2 attach="fog" args={[BG, 0.03]} />
-      <ambientLight intensity={0.7} />
-      <directionalLight position={[4, 8, 6]} intensity={1.6} />
-      <Rig />
-      <Core map={glow} />
-      <Scatter />
-      <Blueprint />
-      <Panels />
-      <Portal map={glow} />
-      <Dust />
+      <Suspense fallback={null}>
+        <SceneContents onReady={onReady} />
+      </Suspense>
     </Canvas>
   );
 }

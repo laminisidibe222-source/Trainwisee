@@ -131,11 +131,19 @@ numérotés, caméra qui voyage dans une seule scène).
   s'affichent/se masquent selon l'état, sommaire cliquable, indication
   « Défiler », curseur personnalisé. Textes FR/EN dans le fichier ; l'intro
   réutilise les clés i18n `hero3.*` et `camp.sample`.
-- `src/three/ExperienceScene.tsx` — la scène three.js (React Three Fiber) :
-  5 stations procédurales (noyau icosaèdre + anneaux, nuage de 120 plaques
-  instanciées, blueprint 12 semaines avec courbe laiton, trois panneaux
-  plan/nutrition/récup, portail final) + poussière, brouillard exponentiel,
-  halos en dégradé radial. Aucun asset externe.
+- `src/three/ExperienceScene.tsx` — la scène three.js (React Three Fiber),
+  **photographique** : chaque station est une vraie photo posée en profondeur
+  (`PhotoWall`, fondue selon l'état) — stade de nuit pour 00/01, séance de
+  force pour 02, course à l'aube pour 03/04 et 06, étirements pour 05 — et les
+  objets 3D sont des tirages photo encadrés (cadre métal PBR, reflets HDRI) :
+  un grand tirage détaché devant le stade (00/01), nuage de 46 tirages réels
+  traversé par la caméra (02, recadrages UV différents par carte), blueprint
+  12 semaines sur sol béton texturé avec barres acier et courbe laiton (03/04),
+  trois tirages encadrés force / nutrition / récupération (05), tirage final
+  course à l'aube devant le stade (06). Plus poussière et brouillard.
+- `public/lx/` — `env.hdr` (studio HDRI) et les cartes béton (couleur, normale,
+  rugosité) : Poly Haven, licence CC0. Les photos sont celles déjà présentes
+  dans `public/images/` (Pexels). Aucune image générée, aucun asset inventé.
 - `src/three/experienceStore.ts` — état mutable `exp` partagé overlay ↔ scène
   (`target` = état continu 0..6, `smooth` lissé dans `useFrame`, pointeur,
   `reduced`). Zéro re-render React au scroll.
@@ -147,7 +155,8 @@ normalise la position en état 0..6 → chapitre arrondi affiché + compteur. La
 caméra interpole entre les points clés `CAM` (paysage) ou `CAM_P` (portrait,
 stations cadrées dans le haut de l'écran). La scène (~220 Ko gzip) est chargée
 en `React.lazy` après l'overlay. `prefers-reduced-motion` : plus d'animations
-d'inactivité ni de parallaxe, transitions instantanées.
+d'inactivité ni de parallaxe, transitions instantanées. Les fonds photo sont
+en `toneMapped={false}` et sans brouillard pour garder leurs couleurs réelles.
 
 L'ancienne landing (`src/sections/LandingPage.tsx`, `landing3.css`,
 `HeroDawn.tsx`) reste dans le dépôt mais n'est plus montée par `App.tsx`.
